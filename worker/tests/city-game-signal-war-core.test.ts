@@ -8,6 +8,7 @@ import {
   buildFactionPledgeRecord,
   parseFactionPledgeRecord,
   readFactionPledgeForSeason,
+  resolveRelayPreselectedFaction,
   resolveSignalWarGuideSteps,
 } from "../../site/js/city-game-signal-war-core.mjs";
 
@@ -31,5 +32,52 @@ describe("city-game-signal-war-core", () => {
     const steps = resolveSignalWarGuideSteps(crSeason);
     expect(steps.length).toBeGreaterThanOrEqual(2);
     expect(steps[0]?.title).toMatch(/Signal War/i);
+  });
+
+  describe("resolveRelayPreselectedFaction", () => {
+    it("returns pledged faction when season matches", () => {
+      const record = buildFactionPledgeRecord("cr_season_01_wake", "green");
+      const raw = JSON.stringify(record);
+      expect(resolveRelayPreselectedFaction(raw, "cr_season_01_wake")).toBe("green");
+    });
+
+    it("returns null when season mismatches", () => {
+      const record = buildFactionPledgeRecord("cr_season_01_wake", "red");
+      const raw = JSON.stringify(record);
+      expect(resolveRelayPreselectedFaction(raw, "example_city_season_01")).toBeNull();
+    });
+
+    it("returns null on null, empty, or whitespace storage", () => {
+      expect(resolveRelayPreselectedFaction(null, "cr_season_01_wake")).toBeNull();
+      expect(resolveRelayPreselectedFaction("", "cr_season_01_wake")).toBeNull();
+      expect(resolveRelayPreselectedFaction("   ", "cr_season_01_wake")).toBeNull();
+    });
+
+    it("returns null on malformed JSON or corrupted storage", () => {
+      expect(resolveRelayPreselectedFaction("{bad json", "cr_season_01_wake")).toBeNull();
+      expect(resolveRelayPreselectedFaction("42", "cr_season_01_wake")).toBeNull();
+      expect(resolveRelayPreselectedFaction("null", "cr_season_01_wake")).toBeNull();
+      expect(resolveRelayPreselectedFaction('{"season_id":"cr_season_01_wake"}', "cr_season_01_wake")).toBeNull();
+    });
+
+    it("returns null on unknown or invalid faction string", () => {
+      const raw = JSON.stringify({ season_id: "cr_season_01_wake", faction: "purple" });
+      expect(resolveRelayPreselectedFaction(raw, "cr_season_01_wake")).toBeNull();
+    });
+
+    it("normalizes case and whitespace for valid factions", () => {
+      const raw = JSON.stringify({ season_id: "cr_season_01_wake", faction: "  YELLOW  " });
+      expect(resolveRelayPreselectedFaction(raw, "cr_season_01_wake")).toBe("yellow");
+    });
+  });
+
+  describe("relay contribution preselect DOM wiring", () => {
+    it("imports and connects resolveRelayPreselectedFaction in scan-game-contribute", () => {
+      const src = readFileSync(join(root, "site/js/scan-game-contribute.mjs"), "utf8");
+      expect(src).toContain("resolveRelayPreselectedFaction");
+      expect(src).toContain("applyFactionPledgePreselect");
+      expect(src).toContain("SIGNAL_WAR_PLEDGE_STORAGE_KEY");
+      expect(src).toContain("select.value = faction");
+    });
   });
 });

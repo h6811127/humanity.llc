@@ -4,6 +4,10 @@
 import { postGameContributeUrl, resolverApiOrigin } from "./hc-sign.mjs";
 import { resolverErrorMessage } from "./resolver-user-error-core.mjs";
 import {
+  SIGNAL_WAR_PLEDGE_STORAGE_KEY,
+  resolveRelayPreselectedFaction,
+} from "./city-game-signal-war-core.mjs";
+import {
   SCARCITY_CEILING_ALREADY_CLAIMED_MESSAGE,
   SCARCITY_CEILING_STORAGE_KEY,
   buildScarcityCeilingRecord,
@@ -288,6 +292,26 @@ async function submitContribute(relayAction = "capture") {
   }
 }
 
+export function applyFactionPledgePreselect() {
+  if (!isCaptureMode()) return;
+  const seasonId = seasonIdFromHero();
+  if (!seasonId) return;
+
+  const select = document.getElementById("scan-game-contribute-faction");
+  if (!(select instanceof HTMLSelectElement)) return;
+  if (select.value) return;
+
+  try {
+    const raw = localStorage.getItem(SIGNAL_WAR_PLEDGE_STORAGE_KEY);
+    const faction = resolveRelayPreselectedFaction(raw, seasonId);
+    if (faction) {
+      select.value = faction;
+    }
+  } catch {
+    /* private browsing or quota safety */
+  }
+}
+
 function init() {
   if (!isContributePage()) return;
 
@@ -302,6 +326,8 @@ function init() {
     void resolverApiOrigin();
     return;
   }
+
+  applyFactionPledgePreselect();
 
   submit.addEventListener("click", () => {
     void submitContribute("capture");

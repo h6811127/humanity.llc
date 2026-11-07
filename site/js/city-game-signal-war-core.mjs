@@ -53,6 +53,22 @@ export function readFactionPledgeForSeason(raw, seasonId) {
 }
 
 /**
+ * Resolve preselected faction for relay capture forms from storage.
+ * Handles missing, invalid, or mismatched pledges safely.
+ *
+ * @param {string | null | undefined} raw Raw JSON string from localStorage
+ * @param {string} seasonId Current season id
+ * @returns {string | null} Valid faction id ('red' | 'blue' | 'green' | 'yellow') or null
+ */
+export function resolveRelayPreselectedFaction(raw, seasonId) {
+  if (!raw || !seasonId) return null;
+  const pledge = readFactionPledgeForSeason(raw, seasonId);
+  if (!pledge) return null;
+  const faction = pledge.faction?.trim().toLowerCase();
+  return ["red", "blue", "green", "yellow"].includes(faction) ? faction : null;
+}
+
+/**
  * @param {Record<string, unknown>} season
  */
 export function resolveSignalWarGuideSteps(season) {
