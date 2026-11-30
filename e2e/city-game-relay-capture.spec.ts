@@ -12,17 +12,13 @@ const BASE58_ALPHABET =
   "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
 
 async function resetD1() {
-  try {
-    const persist =
-      process.env.CITY_GAME_LOCAL_D1_DIR ||
-      `${process.env.HOME}/.local/share/humanity-release-d1`;
-    execSync(
-      `node worker/scripts/city-game-local-reset.mjs "${persist}" --state-only`,
-      { stdio: "pipe", timeout: 20000 }
-    );
-  } catch {
-    /* best effort */
-  }
+  const persist =
+    process.env.CITY_GAME_TEST_D1_DIR ||
+    `${process.env.HOME}/.local/share/humanity-release-d1`;
+  execSync(
+    `node worker/scripts/city-game-local-reset.mjs "${persist}" --state-only`,
+    { stdio: "pipe", timeout: 30000 }
+  );
 }
 
 function randomBase58(length: number) {
@@ -363,9 +359,58 @@ test.describe("City Game Relay Capture UX (real Worker-backed)", () => {
     expect(reinforceBody.held_by_faction).toBe("blue");
     // Reinforce must extend held_until (different from first capture)
     expect(reinforceBody.held_until).not.toBe(firstHeldUntil);
-    expect(new Date(reinforceBody.held_until).getTime()).toBeGreaterThan(
-      new Date(firstHeldUntil).getTime()
+    const firstHeldMs = new Date(firstHeldUntil).getTime();
+    const reinforceHeldMs = new Date(reinforceBody.held_until).getTime();
+    expect(reinforceHeldMs).toBeGreaterThan(firstHeldMs);
+    // Exact before/after evidence
+    console.log(
+      `[E2E] reinforce held_until before=${firstHeldUntil} after=${reinforceBody.held_until}`
     );
+    // Max hold duration is 72h from hold_epoch_start (or now for a new epoch)
+    const MAX_HOLD_MS = 72 * 60 * 60 * 1000;
+    expect(reinforceHeldMs - Date.now()).toBeLessThanOrEqual(
+      MAX_HOLD_MS + 60_000
+    );
+  });
+
+  test("reinforce rolls forward and caps at the 72h maximum hold", async ({
+    page,
+  }) => {
+    const persist =
+      process.env.CITY_GAME_TEST_D1_DIR ||
+      `${process.env.HOME}/.local/share/humanity-release-d1`;
+    const now = Date.now();
+    /* Epoch 60h ago => 72h cap lands 12h in the future; a raw 24h refresh
+       would exceed it, so the cap must be exercised. */
+    const epoch = new Date(now - 60 * 3600 * 1000).toISOString();
+    const heldBefore = new Date(now + 1 * 3600 * 1000).toISOString();
+    execSync(
+      `node worker/scripts/city-game-local-reset.mjs "${persist}" --set-hold "${epoch}" "${heldBefore}"`,
+      { stdio: "pipe", timeout: 30000 }
+    );
+
+    await registerPlayerCredential(page, "blue");
+    const response = await getScanPage(page);
+    expect(response?.status()).toBe(200);
+    await goThroughFactionPicker(page, "blue");
+
+    const r = await relayContribute(page, {
+      qr_id: TEST_QR_ID,
+      action: "reinforce",
+      faction: "blue",
+    });
+    expect(r.status()).toBe(200);
+    const b = await r.json();
+    const capMs = Date.parse(epoch) + 72 * 60 * 60 * 1000;
+    console.log(
+      `[E2E] reinforce cap before=${heldBefore} after=${b.held_until} cap=${new Date(
+        capMs
+      ).toISOString()}`
+    );
+    /* Exact cap, and a meaningful forward roll from the prior expiry. */
+    expect(Date.parse(b.held_until)).toBe(capMs);
+    expect(Date.parse(b.held_until)).toBeGreaterThan(Date.parse(heldBefore));
+    await captureScreenshot(page, "reinforce-72h-cap");
   });
 
   test("concurrent duplicate captures — only one state mutation", async ({
@@ -446,11 +491,13 @@ test.describe("City Game Relay Capture UX (real Worker-backed)", () => {
     page,
   }) => {
     // Set D1 to expired Blue hold with past held_until
-    try {
-      execSync("node /tmp/set-expired-hold.js", { stdio: "pipe", timeout: 15000 });
-    } catch {
-      /* best effort */
-    }
+    execSync(
+      `node worker/scripts/city-game-local-reset.mjs "${
+        process.env.CITY_GAME_TEST_D1_DIR ||
+        `${process.env.HOME}/.local/share/humanity-release-d1`
+      }" --expire-hold`,
+      { stdio: "pipe", timeout: 30000 }
+    );
 
     await registerPlayerCredential(page, "red");
     const response = await getScanPage(page);
@@ -475,6 +522,124 @@ test.describe("City Game Relay Capture UX (real Worker-backed)", () => {
     await expect(page.locator("#scan-game-relay-hold-value")).toHaveText(/Red team/);
   });
 
+  test("fresh browser context enrolls and captures without pre-injected credentials", async ({
+    page,
+  }) => {
+    /* No registerPlayerCredential / addInitScript: the client generates a key,
+       signs a PLAYER_CREDENTIAL, and registers it with the resolver itself. */
+    const response = await getScanPage(page);
+    expect(response?.status()).toBe(200);
+    await goThroughFactionPicker(page, "blue");
+    await selectFaction(page, "blue");
+    await page.click("#scan-game-capture-submit");
+    const res = await waitForContributeResponse(
+      page,
+      (r) => r.url().includes("/game-contribute")
+    );
+    const body = await res.json();
+    expect(res.status()).toBe(200);
+    expect(body.held_by_faction).toBe("blue");
+    expect(body.contribute_mode).toBe("capture");
+    await captureScreenshot(page, "fresh-enrollment-captured-blue");
+    await expect(page.locator("#scan-game-relay-hold-value")).toHaveText(
+      /Blue team/
+    );
+  });
+
+  test("rival capture, cooldown, and recapture after expiry across two player contexts", async ({
+    browser,
+  }) => {
+    const persist =
+      process.env.CITY_GAME_TEST_D1_DIR ||
+      `${process.env.HOME}/.local/share/humanity-release-d1`;
+    const ctxA = await browser.newContext();
+    const ctxB = await browser.newContext();
+    const pA = await ctxA.newPage();
+    const pB = await ctxB.newPage();
+    try {
+      await registerPlayerCredential(pA, "blue");
+      await getScanPage(pA);
+      await goThroughFactionPicker(pA, "blue");
+      await selectFaction(pA, "blue");
+      await pA.click("#scan-game-capture-submit");
+      const rA = await waitForContributeResponse(
+        pA,
+        (r) => r.url().includes("/game-contribute")
+      );
+      expect(rA.status()).toBe(200);
+      const bA = await rA.json();
+      expect(bA.held_by_faction).toBe("blue");
+      const blueHeldUntil = bA.held_until;
+
+      /* Rival red in an independent context — cooldown must reject. */
+      await registerPlayerCredential(pB, "red");
+      await getScanPage(pB);
+      const rival = await relayContribute(pB, {
+        qr_id: TEST_QR_ID,
+        action: "capture",
+        faction: "red",
+      });
+      expect(rival.status()).toBe(429);
+      const rivalBody = await rival.json();
+      expect(rivalBody.error).toBe("RELAY_COOLDOWN");
+      expect(rivalBody.cooldown_until).toBeTruthy();
+      await captureScreenshot(pB, "rival-cooldown-rejected-red");
+
+      /* Expire the Blue hold, then Red recaptures in context B. */
+      execSync(
+        `node worker/scripts/city-game-local-reset.mjs "${persist}" --expire-hold`,
+        { stdio: "pipe", timeout: 30000 }
+      );
+      await getScanPage(pB);
+      await goThroughFactionPicker(pB, "red");
+      await selectFaction(pB, "red");
+      await pB.click("#scan-game-capture-submit");
+      const rB = await waitForContributeResponse(
+        pB,
+        (r) => r.url().includes("/game-contribute")
+      );
+      expect(rB.status()).toBe(200);
+      const bB = await rB.json();
+      expect(bB.held_by_faction).toBe("red");
+      expect(bB.contribute_mode).toBe("capture");
+      expect(bB.held_until).not.toBe(blueHeldUntil);
+      await captureScreenshot(pB, "rival-recapture-after-expiry-red");
+      await expect(pB.locator("#scan-game-relay-hold-value")).toHaveText(
+        /Red team/
+      );
+    } finally {
+      await ctxA.close();
+      await ctxB.close();
+    }
+  });
+
+  test("map reflects captured ownership", async ({ page }) => {
+    const mapUrl = `http://127.0.0.1:8788/play/cedar-rapids/map/?api=${encodeURIComponent(
+      WORKER_ORIGIN
+    )}`;
+    await registerPlayerCredential(page, "blue");
+    await getScanPage(page);
+    await goThroughFactionPicker(page, "blue");
+    await selectFaction(page, "blue");
+    await page.click("#scan-game-capture-submit");
+    const cap = await waitForContributeResponse(
+      page,
+      (r) => r.url().includes("/game-contribute")
+    );
+    expect(cap.status()).toBe(200);
+    await expect(page.locator("#scan-game-relay-hold-value")).toHaveText(
+      /Blue team/
+    );
+
+    await page.goto(mapUrl, { waitUntil: "networkidle" });
+    const pin = page
+      .locator(`.city-game-map-pin[data-node-id="${TEST_NODE_ID}"]`)
+      .first();
+    await expect(pin).toHaveCount(1);
+    await expect(pin).toHaveAttribute("data-role", "relay_gate");
+    await captureScreenshot(page, "map-reflects-blue-capture");
+  });
+
   test("ordinary Humanity object scan is unaffected by game changes", async ({
     page,
   }) => {
@@ -493,7 +658,7 @@ test.describe("City Game Relay Capture UX (real Worker-backed)", () => {
 });
 
 test.describe("City Game Relay Capture - Map integration (real Worker)", () => {
-  const MAP_URL = "/play/cedar-rapids/map/";
+  const MAP_URL = `http://127.0.0.1:8788/play/cedar-rapids/map/?api=${encodeURIComponent(WORKER_ORIGIN)}`;
 
   test("map pin shows correct data attributes for relay node", async ({
     page,

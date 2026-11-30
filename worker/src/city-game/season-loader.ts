@@ -43,6 +43,22 @@ export function resolveSeasonById(seasonId: string): CrSeasonConfig | null {
   return registryById.get(trimmed) ?? null;
 }
 
+/**
+ * LOCAL-ONLY: override the pilot season root profile binding at runtime.
+ * Driven by the gitignored `CITY_GAME_SEASON_ROOT_OVERRIDE` dev var so local
+ * E2E can bind a seeded root without editing the tracked season JSON.
+ * Unset in production, so this is a no-op there.
+ */
+export function setSeasonRootOverride(root: string | null | undefined): void {
+  const next = root && root.trim() ? root.trim() : null;
+  const pilot = registryById.get("cr_season_01_wake");
+  if (!pilot || !next) return;
+  const previous = pilot.season_root_profile_id?.trim();
+  if (previous) registryByRootProfile.delete(previous);
+  pilot.season_root_profile_id = next;
+  registryByRootProfile.set(next, pilot);
+}
+
 /** Resolve season by season root card profile_id (scan resolver on `/c/{profile}?q=`). */
 export function resolveSeasonByRootProfile(profileId: string): CrSeasonConfig | null {
   const trimmed = profileId.trim();

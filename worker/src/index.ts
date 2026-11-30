@@ -9,6 +9,7 @@ import { runOrphanPurge } from "./db/orphan-purge";
 import { logCityGameSeasonWindowPhase } from "./city-game/season-window";
 import { logCityGameBulletinSchedule } from "./city-game/bulletin-schedule";
 import { logCityGameRouteWindowSchedule } from "./city-game/route-window-schedule";
+import { setSeasonRootOverride } from "./city-game/season-loader";
 import { runPrintifyReconcile } from "./print/printify-reconcile";
 import {
   corsHeaders,
@@ -46,6 +47,7 @@ import { handlePostIssuePrintArtifactQr } from "./resolver/issue-print-artifact-
 import { handlePostIssueChildObjectQr } from "./resolver/issue-child-object-qr";
 import { handlePostGameUpdate } from "./resolver/game-update";
 import { handlePostGameContribute } from "./resolver/game-contribute";
+import { handlePostPlayerCredential } from "./resolver/player-credentials";
 import {
   handlePostLostItemOffer,
   handlePostLostItemOfferOwner,
@@ -222,6 +224,10 @@ export default {
     }
 
     recordOperatorRequestIfEnabled(env, ctx);
+
+    setSeasonRootOverride(
+      (env as Record<string, string | undefined>).CITY_GAME_SEASON_ROOT_OVERRIDE
+    );
 
     const canonicalRedirect = maybeCanonicalOriginRedirect(request);
     if (canonicalRedirect) return canonicalRedirect;
@@ -849,6 +855,24 @@ export default {
         childObjectGameContributeMatch[2]!
       );
       return withCors(request, res);
+    }
+
+    const playerCredentialMatch = path.match(
+      /^\/\.well-known\/hc\/v1\/player\/credentials$/
+    );
+    if (playerCredentialMatch && request.method === "POST") {
+      if (!env.DB) {
+        return withCors(
+          request,
+          jsonResponse({ error: "database_unconfigured" }, 503)
+        );
+      }
+      const res = await handlePostPlayerCredential(request, env.DB, env);
+      return withCors(request, res);
+    }
+
+    if (playerCredentialMatch && request.method === "OPTIONS") {
+      return withCors(request, jsonResponse({ ok: true }, 200));
     }
 
     const childObjectOfferMatch = path.match(
