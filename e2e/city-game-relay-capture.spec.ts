@@ -6,6 +6,7 @@ import {
   TEST_QR_ID,
   SEASON_ROOT_PROFILE,
   WORKER_ORIGIN,
+  PAGES_ORIGIN,
 } from "./fixtures/city-game-e2e-dummy";
 
 const BASE58_ALPHABET =
@@ -614,7 +615,7 @@ test.describe("City Game Relay Capture UX (real Worker-backed)", () => {
   });
 
   test("map reflects captured ownership", async ({ page }) => {
-    const mapUrl = `http://127.0.0.1:8788/play/cedar-rapids/map/?api=${encodeURIComponent(
+    const mapUrl = `${PAGES_ORIGIN}/play/cedar-rapids/map/?api=${encodeURIComponent(
       WORKER_ORIGIN
     )}`;
     await registerPlayerCredential(page, "blue");
@@ -658,7 +659,7 @@ test.describe("City Game Relay Capture UX (real Worker-backed)", () => {
 });
 
 test.describe("City Game Relay Capture - Map integration (real Worker)", () => {
-  const MAP_URL = `http://127.0.0.1:8788/play/cedar-rapids/map/?api=${encodeURIComponent(WORKER_ORIGIN)}`;
+  const MAP_URL = `${PAGES_ORIGIN}/play/cedar-rapids/map/?api=${encodeURIComponent(WORKER_ORIGIN)}`;
 
   test("map pin shows correct data attributes for relay node", async ({
     page,
