@@ -13,7 +13,13 @@ const BASE58_ALPHABET =
 
 async function resetD1() {
   try {
-    execSync("node /tmp/reset-d1.js", { stdio: "pipe", timeout: 10000 });
+    const persist =
+      process.env.CITY_GAME_LOCAL_D1_DIR ||
+      `${process.env.HOME}/.local/share/humanity-release-d1`;
+    execSync(
+      `node worker/scripts/city-game-local-reset.mjs "${persist}" --state-only`,
+      { stdio: "pipe", timeout: 20000 }
+    );
   } catch {
     /* best effort */
   }
@@ -127,7 +133,7 @@ async function relayContribute(
 
 async function getScanPage(page: import("@playwright/test").Page) {
   return page.goto(
-    `${WORKER_ORIGIN}/c/${SEASON_ROOT_PROFILE}?q=${TEST_QR_ID}`,
+    `${WORKER_ORIGIN}/c/${SEASON_ROOT_PROFILE}?q=${TEST_QR_ID}&api=${encodeURIComponent(WORKER_ORIGIN)}`,
     { waitUntil: "networkidle" }
   );
 }
