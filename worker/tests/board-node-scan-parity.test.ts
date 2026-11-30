@@ -116,7 +116,7 @@ function expectActiveComposeParity(
 
 describe("board-node scan parity contract", () => {
   it("active + season open: public_state and map_mode match compose; no maintenance-only chips", () => {
-    const now = new Date("2026-06-07T00:00:00-05:00");
+    const now = new Date("2026-12-07T00:00:00-06:00");
     const { composed, snap, chips } = boardParity({
       child: gameChild({
         nodeId: "node_01",
@@ -163,7 +163,7 @@ describe("board-node scan parity contract", () => {
   });
 
   it("revoked lifecycle: board uses terminal revoked chips without compose drift on mode", () => {
-    const now = new Date("2026-06-07T00:00:00-05:00");
+    const now = new Date("2026-12-07T00:00:00-06:00");
     const child = gameChild({
       nodeId: "node_01",
       role: "relay_gate",

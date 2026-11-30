@@ -56,8 +56,8 @@
   "rules_path": "/play/cedar-rapids/",
   "debrief_path": "/play/cedar-rapids/debrief/",
   "window": {
-    "starts_at": "2026-06-06T18:00:00-05:00",
-    "ends_at": "2026-09-01T22:00:00-05:00"
+    "starts_at": "2026-12-01T18:00:00-06:00",
+    "ends_at": "2026-12-31T23:59:59-06:00"
   },
   "districts": [
     "newbo",
@@ -115,9 +115,9 @@
     "hook_awake": "The city woke.",
     "progress_suffix": "shared clues found",
     "code_hint": "Each sticker can show a different live status or action when you scan.",
-    "row_scan_hint": "Scan sticker",
-    "row_scan_cta": "Scan sticker",
-    "row_scan_cta_live": "Scan sticker",
+    "row_scan_hint": "View digital scan",
+    "row_scan_cta": "View digital scan",
+    "row_scan_cta_live": "View digital scan",
     "spotlight_scan_hint": "Find the River Lantern",
     "spotlight_kicker": "Help wake the city.",
     "spotlight_lead": "Find the River Lantern and add one signal.",
@@ -134,9 +134,9 @@
         "See what changed"
       ]
     },
-    "wayfinding_intro": "The bold route marks a suggested first stop — any game sticker still works. Planning from home? Search place names in your maps app; the sketch is districts only, not streets.",
-    "diagram_note": "District sketch — not a street map.",
-    "sketch_caption": "Tap a pin for live status · bold lines = suggested route",
+    "wayfinding_intro": "The bold route marks a suggested first stop — any game sticker still works. The map shows live node locations; provisional markers are approximate.",
+    "diagram_note": "Geographic map — real locations, not district sketch.",
+    "sketch_caption": "Tap a marker for live status · verified = confirmed · approx. = block-level",
     "how_scan_summary": "How scanning works",
     "privacy_note": "No account. No GPS. No visit log.",
     "world_status_default": "Open team spots · Finale waiting",
@@ -217,7 +217,13 @@
     }
   },
   "network_lens": {
-    "play_spine": ["node_04", "node_07", "node_09", "node_11", "node_13"],
+    "play_spine": [
+      "node_04",
+      "node_07",
+      "node_09",
+      "node_11",
+      "node_13"
+    ],
     "default_list": "spine",
     "contest_layer": true,
     "next_node_id": "node_04",
@@ -469,92 +475,6 @@
     }
   ],
   "mobile_lore_enrollment": [],
-  "contribute_codes": {
-    "node_01": {
-      "code": "CR-RELAY-1N",
-      "epoch": "cr_season_01_wake"
-    },
-    "node_04": {
-      "code": "CR-LANTERN-7K",
-      "epoch": "cr_season_01_wake"
-    },
-    "node_09": {
-      "code": "CR-MURAL-2F",
-      "epoch": "cr_season_01_wake"
-    },
-    "node_10": {
-      "code": "CR-WITNS-4P",
-      "epoch": "cr_season_01_wake"
-    },
-    "node_11": {
-      "code": "CR-MARK-9P",
-      "epoch": "cr_season_01_wake"
-    },
-    "node_05": {
-      "code": "CR-BRIDGE-5B",
-      "epoch": "cr_season_01_wake"
-    },
-    "node_08": {
-      "code": "CR-BENCH-08",
-      "epoch": "cr_season_01_wake"
-    },
-    "node_15": {
-      "code": "CR-MARKET-15",
-      "epoch": "cr_season_01_wake"
-    },
-    "node_20": {
-      "code": "CR-WARD-20",
-      "epoch": "cr_season_01_wake"
-    },
-    "node_21": {
-      "code": "CR-SGN-21",
-      "epoch": "cr_season_01_wake"
-    },
-    "node_22": {
-      "code": "CR-COIL-22",
-      "epoch": "cr_season_01_wake"
-    },
-    "node_23": {
-      "code": "CR-MUSM-23",
-      "epoch": "cr_season_01_wake"
-    },
-    "node_25": {
-      "code": "CR-HRTG-25",
-      "epoch": "cr_season_01_wake"
-    },
-    "node_27": {
-      "code": "CR-FEST-27",
-      "epoch": "cr_season_01_wake"
-    },
-    "node_31": {
-      "code": "CR-CSPS-31",
-      "epoch": "cr_season_01_wake"
-    },
-    "node_33": {
-      "code": "CR-PARA-33",
-      "epoch": "cr_season_01_wake"
-    },
-    "node_34": {
-      "code": "CR-3RD-34",
-      "epoch": "cr_season_01_wake"
-    },
-    "node_36": {
-      "code": "CR-NCSM-36",
-      "epoch": "cr_season_01_wake"
-    },
-    "node_38": {
-      "code": "CR-AMPH-38",
-      "epoch": "cr_season_01_wake"
-    },
-    "node_40": {
-      "code": "CR-STGE-40",
-      "epoch": "cr_season_01_wake"
-    },
-    "node_37": {
-      "code": "CR-BAKE-37",
-      "epoch": "cr_season_01_wake"
-    }
-  },
   "automation": {
     "quorum_nodes": [
       "node_04"
@@ -761,7 +681,14 @@
       "district": "newbo",
       "label": "NewBo relay arch",
       "scan_url": "https://humanity.llc/c/GcP3Ee17yGqMHdidhEVMYBzq?q=qr_i2wDobB1ER8uwU7p",
-      "qr_id": "qr_i2wDobB1ER8uwU7p"
+      "qr_id": "qr_i2wDobB1ER8uwU7p",
+      "geo": {
+        "location_status": "provisional",
+        "latitude": 42.004310000000004,
+        "longitude": -91.6395,
+        "precision": "block",
+        "source": "Discovery index pin (block-level approximate)"
+      }
     },
     {
       "node_id": "node_02",
@@ -770,7 +697,14 @@
       "district": "newbo",
       "label": "NewBo café window",
       "scan_url": "https://humanity.llc/c/GcP3Ee17yGqMHdidhEVMYBzq?q=qr_4MWgvGjHJwACQyzL",
-      "qr_id": "qr_4MWgvGjHJwACQyzL"
+      "qr_id": "qr_4MWgvGjHJwACQyzL",
+      "geo": {
+        "location_status": "provisional",
+        "latitude": 41.968767,
+        "longitude": -91.659711,
+        "precision": "block",
+        "source": "Wikipedia NRHP listing / African American Museum of Iowa official site"
+      }
     },
     {
       "node_id": "node_03",
@@ -779,7 +713,14 @@
       "district": "newbo",
       "label": "NewBo mural alley",
       "scan_url": "https://humanity.llc/c/GcP3Ee17yGqMHdidhEVMYBzq?q=qr_kYvgwkE45TVRM7gA",
-      "qr_id": "qr_kYvgwkE45TVRM7gA"
+      "qr_id": "qr_kYvgwkE45TVRM7gA",
+      "geo": {
+        "location_status": "provisional",
+        "latitude": 41.99765,
+        "longitude": -91.6395,
+        "precision": "block",
+        "source": "Discovery index pin (block-level approximate)"
+      }
     },
     {
       "node_id": "node_04",
@@ -788,7 +729,14 @@
       "district": "river_spine",
       "label": "Riverwalk River Lantern",
       "scan_url": "https://humanity.llc/c/GcP3Ee17yGqMHdidhEVMYBzq?q=qr_aMr8qJGBF9xpC1gu",
-      "qr_id": "qr_aMr8qJGBF9xpC1gu"
+      "qr_id": "qr_aMr8qJGBF9xpC1gu",
+      "geo": {
+        "location_status": "provisional",
+        "latitude": 41.97878,
+        "longitude": -91.6745,
+        "precision": "block",
+        "source": "Discovery index pin (block-level approximate)"
+      }
     },
     {
       "node_id": "node_05",
@@ -797,7 +745,14 @@
       "district": "river_spine",
       "label": "16th Avenue bridge",
       "scan_url": "https://humanity.llc/c/GcP3Ee17yGqMHdidhEVMYBzq?q=qr_MgVVr3PkvrLdrcdE",
-      "qr_id": "qr_MgVVr3PkvrLdrcdE"
+      "qr_id": "qr_MgVVr3PkvrLdrcdE",
+      "geo": {
+        "location_status": "provisional",
+        "latitude": 41.96607,
+        "longitude": -91.65987,
+        "precision": "block",
+        "source": "16th Avenue bridge over Cedar River (BridgeLookup.com)"
+      }
     },
     {
       "node_id": "node_06",
@@ -806,7 +761,14 @@
       "district": "downtown",
       "label": "Skywalk note",
       "scan_url": "https://humanity.llc/c/GcP3Ee17yGqMHdidhEVMYBzq?q=qr_ZuKg5m41VQ8U6wRt",
-      "qr_id": "qr_ZuKg5m41VQ8U6wRt"
+      "qr_id": "qr_ZuKg5m41VQ8U6wRt",
+      "geo": {
+        "location_status": "provisional",
+        "latitude": 42.00098,
+        "longitude": -91.6595,
+        "precision": "block",
+        "source": "Discovery index pin (block-level approximate)"
+      }
     },
     {
       "node_id": "node_07",
@@ -815,7 +777,14 @@
       "district": "czech_village",
       "label": "Czech Village cabinet",
       "scan_url": "https://humanity.llc/c/GcP3Ee17yGqMHdidhEVMYBzq?q=qr_gEPR1PfPPB2z3ze1",
-      "qr_id": "qr_gEPR1PfPPB2z3ze1"
+      "qr_id": "qr_gEPR1PfPPB2z3ze1",
+      "geo": {
+        "location_status": "provisional",
+        "latitude": 41.98914,
+        "longitude": -91.7037,
+        "precision": "block",
+        "source": "Discovery index pin (block-level approximate)"
+      }
     },
     {
       "node_id": "node_08",
@@ -824,7 +793,14 @@
       "district": "czech_village",
       "label": "Czech Village square bench",
       "scan_url": "https://humanity.llc/c/GcP3Ee17yGqMHdidhEVMYBzq?q=qr_sED4HfJ6MDG6B8Hs",
-      "qr_id": "qr_sED4HfJ6MDG6B8Hs"
+      "qr_id": "qr_sED4HfJ6MDG6B8Hs",
+      "geo": {
+        "location_status": "provisional",
+        "latitude": 41.98914,
+        "longitude": -91.6932,
+        "precision": "block",
+        "source": "Discovery index pin (block-level approximate)"
+      }
     },
     {
       "node_id": "node_09",
@@ -833,7 +809,14 @@
       "district": "czech_village",
       "label": "Czech Village mural",
       "scan_url": "https://humanity.llc/c/GcP3Ee17yGqMHdidhEVMYBzq?q=qr_SWKEw6h8PALTvntf",
-      "qr_id": "qr_SWKEw6h8PALTvntf"
+      "qr_id": "qr_SWKEw6h8PALTvntf",
+      "geo": {
+        "location_status": "provisional",
+        "latitude": 41.98174,
+        "longitude": -91.7037,
+        "precision": "block",
+        "source": "Discovery index pin (block-level approximate)"
+      }
     },
     {
       "node_id": "node_10",
@@ -842,7 +825,14 @@
       "district": "downtown",
       "label": "Library witness seal",
       "scan_url": "https://humanity.llc/c/GcP3Ee17yGqMHdidhEVMYBzq?q=qr_6zs7Jej5m4ZV4U7e",
-      "qr_id": "qr_6zs7Jej5m4ZV4U7e"
+      "qr_id": "qr_6zs7Jej5m4ZV4U7e",
+      "geo": {
+        "location_status": "provisional",
+        "latitude": 41.977329,
+        "longitude": -91.662671,
+        "precision": "block",
+        "source": "Cedar Rapids Public Library, 450 5th Ave SE (venue database)"
+      }
     },
     {
       "node_id": "node_11",
@@ -851,7 +841,14 @@
       "district": "greene_square",
       "label": "Greene Square marker",
       "scan_url": "https://humanity.llc/c/GcP3Ee17yGqMHdidhEVMYBzq?q=qr_v2ygsD2q3PsB2yNe",
-      "qr_id": "qr_v2ygsD2q3PsB2yNe"
+      "qr_id": "qr_v2ygsD2q3PsB2yNe",
+      "geo": {
+        "location_status": "provisional",
+        "latitude": 41.978185,
+        "longitude": -91.663639,
+        "precision": "block",
+        "source": "Greene Square Park, 400 4th Ave SE (venue database/topoquest)"
+      }
     },
     {
       "node_id": "node_12",
@@ -860,7 +857,14 @@
       "district": "greene_square",
       "label": "Greene Square bench",
       "scan_url": "https://humanity.llc/c/GcP3Ee17yGqMHdidhEVMYBzq?q=qr_EjEU54z5ZeB7pn11",
-      "qr_id": "qr_EjEU54z5ZeB7pn11"
+      "qr_id": "qr_EjEU54z5ZeB7pn11",
+      "geo": {
+        "location_status": "provisional",
+        "latitude": 41.978185,
+        "longitude": -91.663639,
+        "precision": "block",
+        "source": "Greene Square Park (same park as node_11)"
+      }
     },
     {
       "node_id": "node_13",
@@ -869,7 +873,14 @@
       "district": "downtown",
       "label": "Downtown alley arch",
       "scan_url": "https://humanity.llc/c/GcP3Ee17yGqMHdidhEVMYBzq?q=qr_29SRXSWhApTQ26Yc",
-      "qr_id": "qr_29SRXSWhApTQ26Yc"
+      "qr_id": "qr_29SRXSWhApTQ26Yc",
+      "geo": {
+        "location_status": "provisional",
+        "latitude": 41.99062,
+        "longitude": -91.6595,
+        "precision": "block",
+        "source": "Discovery index pin (block-level approximate)"
+      }
     },
     {
       "node_id": "node_14",
@@ -878,7 +889,14 @@
       "district": "river_spine",
       "label": "River fountain / rain garden",
       "scan_url": "https://humanity.llc/c/GcP3Ee17yGqMHdidhEVMYBzq?q=qr_36xJG7ZUwQ5Kiz4b",
-      "qr_id": "qr_36xJG7ZUwQ5Kiz4b"
+      "qr_id": "qr_36xJG7ZUwQ5Kiz4b",
+      "geo": {
+        "location_status": "provisional",
+        "latitude": 41.97138,
+        "longitude": -91.6745,
+        "precision": "block",
+        "source": "Discovery index pin (block-level approximate)"
+      }
     },
     {
       "node_id": "node_15",
@@ -887,7 +905,14 @@
       "district": "downtown",
       "label": "Downtown market steps",
       "scan_url": "https://humanity.llc/c/GcP3Ee17yGqMHdidhEVMYBzq?q=qr_7UZngWMazwXaD2TB",
-      "qr_id": "qr_7UZngWMazwXaD2TB"
+      "qr_id": "qr_7UZngWMazwXaD2TB",
+      "geo": {
+        "location_status": "provisional",
+        "latitude": 41.99062,
+        "longitude": -91.6505,
+        "precision": "block",
+        "source": "Discovery index pin (block-level approximate)"
+      }
     },
     {
       "node_id": "node_16",
@@ -899,7 +924,14 @@
       "district": "newbo",
       "label": "Red treaty · NewBo depot wall",
       "scan_url": "https://humanity.llc/c/GcP3Ee17yGqMHdidhEVMYBzq?q=qr_NsXwHe69fhKMbdEA",
-      "qr_id": "qr_NsXwHe69fhKMbdEA"
+      "qr_id": "qr_NsXwHe69fhKMbdEA",
+      "geo": {
+        "location_status": "provisional",
+        "latitude": 42.00468,
+        "longitude": -91.642,
+        "precision": "block",
+        "source": "Discovery index pin (block-level approximate)"
+      }
     },
     {
       "node_id": "node_17",
@@ -911,7 +943,14 @@
       "district": "downtown",
       "label": "Blue treaty · Downtown postcard row",
       "scan_url": "https://humanity.llc/c/GcP3Ee17yGqMHdidhEVMYBzq?q=qr_2nrDB2utBRNAmCXy",
-      "qr_id": "qr_2nrDB2utBRNAmCXy"
+      "qr_id": "qr_2nrDB2utBRNAmCXy",
+      "geo": {
+        "location_status": "provisional",
+        "latitude": 41.998760000000004,
+        "longitude": -91.66199999999999,
+        "precision": "block",
+        "source": "Discovery index pin (block-level approximate)"
+      }
     },
     {
       "node_id": "node_18",
@@ -923,7 +962,14 @@
       "district": "greene_square",
       "label": "Green treaty · Greene pavilion",
       "scan_url": "https://humanity.llc/c/GcP3Ee17yGqMHdidhEVMYBzq?q=qr_7fh7wWwv9hFq46G8",
-      "qr_id": "qr_7fh7wWwv9hFq46G8"
+      "qr_id": "qr_7fh7wWwv9hFq46G8",
+      "geo": {
+        "location_status": "provisional",
+        "latitude": 41.978185,
+        "longitude": -91.663639,
+        "precision": "block",
+        "source": "Greene Square Park (same park as node_11)"
+      }
     },
     {
       "node_id": "node_19",
@@ -935,7 +981,14 @@
       "district": "czech_village",
       "label": "Yellow treaty · heritage house stoop",
       "scan_url": "https://humanity.llc/c/GcP3Ee17yGqMHdidhEVMYBzq?q=qr_iYKDB1C4WYc8xtbs",
-      "qr_id": "qr_iYKDB1C4WYc8xtbs"
+      "qr_id": "qr_iYKDB1C4WYc8xtbs",
+      "geo": {
+        "location_status": "provisional",
+        "latitude": 41.98248,
+        "longitude": -91.696,
+        "precision": "block",
+        "source": "Discovery index pin (block-level approximate)"
+      }
     },
     {
       "node_id": "node_20",
@@ -946,7 +999,14 @@
       "district": "river_spine",
       "label": "Ward cache · levee post",
       "scan_url": "https://humanity.llc/c/GcP3Ee17yGqMHdidhEVMYBzq?q=qr_csZprWzpsWmrNR2v",
-      "qr_id": "qr_csZprWzpsWmrNR2v"
+      "qr_id": "qr_csZprWzpsWmrNR2v",
+      "geo": {
+        "location_status": "provisional",
+        "latitude": 41.97508,
+        "longitude": -91.67,
+        "precision": "block",
+        "source": "Discovery index pin (block-level approximate)"
+      }
     },
     {
       "node_id": "node_21",
@@ -957,7 +1017,14 @@
       "district": "downtown",
       "label": "Signal stone · alley niche",
       "scan_url": "https://humanity.llc/c/GcP3Ee17yGqMHdidhEVMYBzq?q=qr_8oviYNANKgbkAiB4",
-      "qr_id": "qr_8oviYNANKgbkAiB4"
+      "qr_id": "qr_8oviYNANKgbkAiB4",
+      "geo": {
+        "location_status": "provisional",
+        "latitude": 42.00468,
+        "longitude": -91.666,
+        "precision": "block",
+        "source": "Discovery index pin (block-level approximate)"
+      }
     },
     {
       "node_id": "node_22",
@@ -968,7 +1035,14 @@
       "district": "newbo",
       "label": "Glitch coil · market threshold",
       "scan_url": "https://humanity.llc/c/GcP3Ee17yGqMHdidhEVMYBzq?q=qr_F71Vbt7zo8p7H3C3",
-      "qr_id": "qr_F71Vbt7zo8p7H3C3"
+      "qr_id": "qr_F71Vbt7zo8p7H3C3",
+      "geo": {
+        "location_status": "provisional",
+        "latitude": 41.99728,
+        "longitude": -91.636,
+        "precision": "block",
+        "source": "Discovery index pin (block-level approximate)"
+      }
     },
     {
       "node_id": "node_23",
@@ -979,7 +1053,14 @@
       "district": "downtown",
       "label": "Museum intel · study hall door",
       "scan_url": "https://humanity.llc/c/GcP3Ee17yGqMHdidhEVMYBzq?q=qr_52fPGh687ShyPMiH",
-      "qr_id": "qr_52fPGh687ShyPMiH"
+      "qr_id": "qr_52fPGh687ShyPMiH",
+      "geo": {
+        "location_status": "provisional",
+        "latitude": 41.99284,
+        "longitude": -91.654,
+        "precision": "block",
+        "source": "Discovery index pin (block-level approximate)"
+      }
     },
     {
       "node_id": "node_24",
@@ -990,7 +1071,14 @@
       "district": "river_spine",
       "label": "River clue · amphitheater rail",
       "scan_url": "https://humanity.llc/c/GcP3Ee17yGqMHdidhEVMYBzq?q=qr_GgjBL2Y4A4dV8qbk",
-      "qr_id": "qr_GgjBL2Y4A4dV8qbk"
+      "qr_id": "qr_GgjBL2Y4A4dV8qbk",
+      "geo": {
+        "location_status": "provisional",
+        "latitude": 41.97804,
+        "longitude": -91.676,
+        "precision": "block",
+        "source": "Discovery index pin (block-level approximate)"
+      }
     },
     {
       "node_id": "node_25",
@@ -1001,7 +1089,14 @@
       "district": "czech_village",
       "label": "Heritage clue · museum walk",
       "scan_url": "https://humanity.llc/c/GcP3Ee17yGqMHdidhEVMYBzq?q=qr_GzTHHAVNaGPhHgLo",
-      "qr_id": "qr_GzTHHAVNaGPhHgLo"
+      "qr_id": "qr_GzTHHAVNaGPhHgLo",
+      "geo": {
+        "location_status": "provisional",
+        "latitude": 41.9884,
+        "longitude": -91.7,
+        "precision": "block",
+        "source": "Discovery index pin (block-level approximate)"
+      }
     },
     {
       "node_id": "node_26",
@@ -1012,7 +1107,14 @@
       "district": "downtown",
       "label": "Archives scarcity · witness desk",
       "scan_url": "https://humanity.llc/c/GcP3Ee17yGqMHdidhEVMYBzq?q=qr_2wXKzyzm38TetVje",
-      "qr_id": "qr_2wXKzyzm38TetVje"
+      "qr_id": "qr_2wXKzyzm38TetVje",
+      "geo": {
+        "location_status": "provisional",
+        "latitude": 41.99728,
+        "longitude": -91.652,
+        "precision": "block",
+        "source": "Discovery index pin (block-level approximate)"
+      }
     },
     {
       "node_id": "node_27",
@@ -1023,7 +1125,14 @@
       "district": "greene_square",
       "label": "Fest drop · square pop-up",
       "scan_url": "https://humanity.llc/c/GcP3Ee17yGqMHdidhEVMYBzq?q=qr_xC1RqFbK9Me6QCU2",
-      "qr_id": "qr_xC1RqFbK9Me6QCU2"
+      "qr_id": "qr_xC1RqFbK9Me6QCU2",
+      "geo": {
+        "location_status": "provisional",
+        "latitude": 41.96768,
+        "longitude": -91.68,
+        "precision": "block",
+        "source": "Discovery index pin (block-level approximate)"
+      }
     },
     {
       "node_id": "node_28",
@@ -1034,7 +1143,14 @@
       "district": "newbo",
       "label": "Courier witness · chalk board",
       "scan_url": "https://humanity.llc/c/GcP3Ee17yGqMHdidhEVMYBzq?q=qr_7xkKKkLK65W6M7g4",
-      "qr_id": "qr_7xkKKkLK65W6M7g4"
+      "qr_id": "qr_7xkKKkLK65W6M7g4",
+      "geo": {
+        "location_status": "provisional",
+        "latitude": 41.99136,
+        "longitude": -91.63799999999999,
+        "precision": "block",
+        "source": "Discovery index pin (block-level approximate)"
+      }
     },
     {
       "node_id": "node_29",
@@ -1045,7 +1161,14 @@
       "district": "downtown",
       "label": "Plaza switch · dormant until mid-season",
       "scan_url": "https://humanity.llc/c/GcP3Ee17yGqMHdidhEVMYBzq?q=qr_H8tLLvkawKtFvj9G",
-      "qr_id": "qr_H8tLLvkawKtFvj9G"
+      "qr_id": "qr_H8tLLvkawKtFvj9G",
+      "geo": {
+        "location_status": "provisional",
+        "latitude": 42.00024,
+        "longitude": -91.658,
+        "precision": "block",
+        "source": "Discovery index pin (block-level approximate)"
+      }
     },
     {
       "node_id": "node_30",
@@ -1056,7 +1179,14 @@
       "district": "river_spine",
       "label": "Night market · dormant Friday beat",
       "scan_url": "https://humanity.llc/c/GcP3Ee17yGqMHdidhEVMYBzq?q=qr_ZvfpFtvaTk1ATNNG",
-      "qr_id": "qr_ZvfpFtvaTk1ATNNG"
+      "qr_id": "qr_ZvfpFtvaTk1ATNNG",
+      "geo": {
+        "location_status": "provisional",
+        "latitude": 41.97064,
+        "longitude": -91.668,
+        "precision": "block",
+        "source": "Discovery index pin (block-level approximate)"
+      }
     },
     {
       "node_id": "node_31",
@@ -1067,7 +1197,14 @@
       "district": "newbo",
       "label": "CSPS hall relay gate",
       "scan_url": "https://humanity.llc/c/GcP3Ee17yGqMHdidhEVMYBzq?q=qr_UQixt1ERV9j5c1RC",
-      "qr_id": "qr_UQixt1ERV9j5c1RC"
+      "qr_id": "qr_UQixt1ERV9j5c1RC",
+      "geo": {
+        "location_status": "provisional",
+        "latitude": 41.97083,
+        "longitude": -91.65861,
+        "precision": "block",
+        "source": "CSPS Hall, 1103 3rd St SE (Wikipedia NRHP listing)"
+      }
     },
     {
       "node_id": "node_32",
@@ -1078,7 +1215,14 @@
       "district": "newbo",
       "label": "NewBo trailhead relay",
       "scan_url": "https://humanity.llc/c/GcP3Ee17yGqMHdidhEVMYBzq?q=qr_Rq3F8SiiMheMLaea",
-      "qr_id": "qr_Rq3F8SiiMheMLaea"
+      "qr_id": "qr_Rq3F8SiiMheMLaea",
+      "geo": {
+        "location_status": "provisional",
+        "latitude": 41.98988,
+        "longitude": -91.64399999999999,
+        "precision": "block",
+        "source": "Discovery index pin (block-level approximate)"
+      }
     },
     {
       "node_id": "node_33",
@@ -1089,7 +1233,14 @@
       "district": "downtown",
       "label": "Paramount alley relay",
       "scan_url": "https://humanity.llc/c/GcP3Ee17yGqMHdidhEVMYBzq?q=qr_UF93NKJj8pjUiBo1",
-      "qr_id": "qr_UF93NKJj8pjUiBo1"
+      "qr_id": "qr_UF93NKJj8pjUiBo1",
+      "geo": {
+        "location_status": "provisional",
+        "latitude": 41.976556,
+        "longitude": -91.667083,
+        "precision": "block",
+        "source": "Paramount Theatre, 123 3rd Ave SE (Wikipedia NRHP listing)"
+      }
     },
     {
       "node_id": "node_34",
@@ -1100,7 +1251,14 @@
       "district": "downtown",
       "label": "Third Avenue corridor relay",
       "scan_url": "https://humanity.llc/c/GcP3Ee17yGqMHdidhEVMYBzq?q=qr_zWg8KRG5r7cGWbaF",
-      "qr_id": "qr_zWg8KRG5r7cGWbaF"
+      "qr_id": "qr_zWg8KRG5r7cGWbaF",
+      "geo": {
+        "location_status": "provisional",
+        "latitude": 41.99136,
+        "longitude": -91.65599999999999,
+        "precision": "block",
+        "source": "Discovery index pin (block-level approximate)"
+      }
     },
     {
       "node_id": "node_35",
@@ -1111,7 +1269,14 @@
       "district": "downtown",
       "label": "Ground transport hub relay",
       "scan_url": "https://humanity.llc/c/GcP3Ee17yGqMHdidhEVMYBzq?q=qr_bpjRGoq9Z9aToz63",
-      "qr_id": "qr_bpjRGoq9Z9aToz63"
+      "qr_id": "qr_bpjRGoq9Z9aToz63",
+      "geo": {
+        "location_status": "provisional",
+        "latitude": 41.99432,
+        "longitude": -91.66,
+        "precision": "block",
+        "source": "Discovery index pin (block-level approximate)"
+      }
     },
     {
       "node_id": "node_36",
@@ -1122,7 +1287,14 @@
       "district": "czech_village",
       "label": "Czech Museum plaza relay",
       "scan_url": "https://humanity.llc/c/GcP3Ee17yGqMHdidhEVMYBzq?q=qr_RKkMJZv3Lf2Q9HU8",
-      "qr_id": "qr_RKkMJZv3Lf2Q9HU8"
+      "qr_id": "qr_RKkMJZv3Lf2Q9HU8",
+      "geo": {
+        "location_status": "provisional",
+        "latitude": 41.966166,
+        "longitude": -91.661782,
+        "precision": "block",
+        "source": "National Czech & Slovak Museum, 1400 Inspiration Pl SW (ncsml.org/Wikidata)"
+      }
     },
     {
       "node_id": "node_37",
@@ -1133,7 +1305,14 @@
       "district": "czech_village",
       "label": "Village bakery window relay",
       "scan_url": "https://humanity.llc/c/GcP3Ee17yGqMHdidhEVMYBzq?q=qr_CFM5QQD7Y5aLQ56f",
-      "qr_id": "qr_CFM5QQD7Y5aLQ56f"
+      "qr_id": "qr_CFM5QQD7Y5aLQ56f",
+      "geo": {
+        "location_status": "provisional",
+        "latitude": 41.97656,
+        "longitude": -91.694,
+        "precision": "block",
+        "source": "Discovery index pin (block-level approximate)"
+      }
     },
     {
       "node_id": "node_38",
@@ -1144,7 +1323,14 @@
       "district": "river_spine",
       "label": "McGrath amphitheater relay",
       "scan_url": "https://humanity.llc/c/GcP3Ee17yGqMHdidhEVMYBzq?q=qr_Sx3qshu4ReNnZSSP",
-      "qr_id": "qr_Sx3qshu4ReNnZSSP"
+      "qr_id": "qr_Sx3qshu4ReNnZSSP",
+      "geo": {
+        "location_status": "provisional",
+        "latitude": 41.972120000000004,
+        "longitude": -91.678,
+        "precision": "block",
+        "source": "Discovery index pin (block-level approximate)"
+      }
     },
     {
       "node_id": "node_39",
@@ -1155,7 +1341,14 @@
       "district": "river_spine",
       "label": "River trail mile marker relay",
       "scan_url": "https://humanity.llc/c/GcP3Ee17yGqMHdidhEVMYBzq?q=qr_D66xNzu6LLyn3i27",
-      "qr_id": "qr_D66xNzu6LLyn3i27"
+      "qr_id": "qr_D66xNzu6LLyn3i27",
+      "geo": {
+        "location_status": "provisional",
+        "latitude": 41.97656,
+        "longitude": -91.682,
+        "precision": "block",
+        "source": "Discovery index pin (block-level approximate)"
+      }
     },
     {
       "node_id": "node_40",
@@ -1166,7 +1359,14 @@
       "district": "greene_square",
       "label": "Greene summer stage relay",
       "scan_url": "https://humanity.llc/c/GcP3Ee17yGqMHdidhEVMYBzq?q=qr_6ZxKCyz1m2grbtpi",
-      "qr_id": "qr_6ZxKCyz1m2grbtpi"
+      "qr_id": "qr_6ZxKCyz1m2grbtpi",
+      "geo": {
+        "location_status": "provisional",
+        "latitude": 41.978185,
+        "longitude": -91.663639,
+        "precision": "block",
+        "source": "Greene Square Park (same park as node_11)"
+      }
     }
   ],
   "signal_war": {
