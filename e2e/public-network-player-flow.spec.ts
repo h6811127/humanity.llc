@@ -124,7 +124,7 @@ test.describe("public network player flow (integrator)", () => {
     await mockSeasonSnapshot(page, mockSnapshotBody());
     await page.goto("/play/cedar-rapids/map/");
     await page
-      .locator(".city-game-map-page-footnote")
+      .getByRole("region", { name: "Places", exact: true })
       .getByRole("link", { name: "Browse places near me" })
       .click();
     await expect(page).toHaveURL(/\/discover\/cedar-rapids-iowa\//);
@@ -180,7 +180,11 @@ test.describe("public network player flow (integrator)", () => {
   });
 
   test("game scan onboarding exposes player flow CTAs (PD-5)", async ({ page }) => {
-    await page.goto("/dev/city-game-scan-onboarding/after-season-open.html");
+    const fixture = "/dev/city-game-scan-onboarding/after-season-open.html";
+    await page.route(`**${fixture}`, (route) =>
+      route.fulfill({ path: `site${fixture}`, contentType: "text/html" })
+    );
+    await page.goto(fixture);
     const onboarding = page.locator(".scan-game-onboarding");
     await expect(onboarding).toBeVisible();
     await expect(onboarding.getByRole("link", { name: "Open board" })).toHaveAttribute(

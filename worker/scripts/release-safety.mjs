@@ -15,7 +15,7 @@ const requiredPages = [
 const privatePath = /(^|\/)(?:\.[^/]+|node_modules|test-results|playwright-report|homepage-review|coverage|backups?|screenshots?|captures?|fixtures?|tests?|functions|_worker\.js|_routes\.json|[^/]*(?:-seed|site-codes|qr-pack)[^/]*)(\/|$)|\.(?:map|sqlite[\w-]*|db|sql|pem|key|p12|zip|tar|gz|log)$/i;
 const secretText = /-----BEGIN [A-Z ]*PRIVATE KEY-----|\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk_live_[A-Za-z0-9]{12,}|whsec_[A-Za-z0-9]{12,}|AKIA[A-Z0-9]{16}|CR-[A-Z0-9]{4,6}-[A-Z0-9]{4,6})\b/;
 const secretKey = /^(?:contribute[_-]?codes|site[_-]?codes?|(?:owner|operator|signing)[_-]?(?:private|secret)[_-]?key|private[_-]?key(?:[_-]?base58)?|secret[_-]?key(?:[_-]?base58)?|mnemonic)$/i;
-const overrideKey = /^(?:CITY_GAME_LOCAL_[A-Z0-9_]+|CITY_GAME_SITE_CODES|D1_TARGET|HC_DEV_[A-Z0-9_]+)$/;
+const overrideKey = /^(?:CITY_GAME_(?:LOCAL|TEST)_[A-Z0-9_]+|CITY_GAME_SITE_CODES|D1_TARGET|HC_DEV_[A-Z0-9_]+|SCAN_(?:RESOLVER|PAGES_JS)_ORIGIN)$/;
 const credentialVariable = /^(?:CLOUDFLARE_API_TOKEN|OPERATOR_AUDIT_TOKEN|HC_CI_VERIFY_SECRET|STRIPE_SECRET_KEY|STRIPE_WEBHOOK_SECRET|PRINTIFY_API_TOKEN|STEWARD_VAPID_PRIVATE_KEY|FULFILLMENT_PII_ENCRYPTION_KEY)$/;
 const localUrl = /(?:https?:)?\/\/(?:localhost|127\.\d+\.\d+\.\d+|0\.0\.0\.0|\[::1\]|[^/\s]+\.(?:local|test))(?=[:/\s"'`]|$)/i;
 
@@ -126,6 +126,7 @@ function main() {
   for (const dir of ['.', 'worker']) {
     requireThat(!readdirSync(dir).some(name => /^(?:\.dev\.vars|\.env)(?:\.|$)/.test(name) && name !== '.env.example' && name !== '.dev.vars.example'), 'Local dotenv or dev vars file exists in the release checkout');
   }
+  requireThat(!existsSync('worker/data/city-game-cr-season-01-site-codes.mjs'), 'Local site-code module exists in the release checkout');
   requireThat(existsSync('worker/migrations/0040_player_credentials.sql') &&
     /CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?player_credentials\b/i.test(git('show', 'HEAD:worker/migrations/0040_player_credentials.sql')), 'Combined candidate must commit migration 0040 for player enrollment');
   const configText = git('show', 'HEAD:worker/wrangler.toml');

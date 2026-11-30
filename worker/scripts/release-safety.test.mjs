@@ -79,6 +79,9 @@ test('rejects development overrides in shell and Worker config', t => {
   f.inputs.env.CITY_GAME_LOCAL_NODE_CAP = '60';
   assert.throws(f.audit, /Release shell override/);
   delete f.inputs.env.CITY_GAME_LOCAL_NODE_CAP;
+  f.inputs.env.SCAN_PAGES_JS_ORIGIN = 'http://127.0.0.1:8788';
+  assert.throws(f.audit, /Release shell override/);
+  delete f.inputs.env.SCAN_PAGES_JS_ORIGIN;
   f.inputs.configText += '\nvars = { "CITY_GAME_LOCAL_PLAY_OPEN" = "1" }';
   assert.throws(f.audit, /Forbidden plaintext Worker config binding/);
 });

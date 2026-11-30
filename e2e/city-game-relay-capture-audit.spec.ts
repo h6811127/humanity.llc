@@ -1,42 +1,16 @@
 import { test, expect } from "@playwright/test";
-import { execSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import {
-  TEST_NODE_ID,
-  TEST_OBJECT_ID,
+  PAGES_ORIGIN,
   TEST_QR_ID,
   SEASON_ROOT_PROFILE,
   WORKER_ORIGIN,
 } from "./fixtures/city-game-e2e-dummy";
 
-async function resetD1() {
-  try {
-    execSync("node /tmp/reset-d1.js", { stdio: "pipe", timeout: 30000 });
-  } catch {
-    /* best effort */
-  }
-  // Wait for worker to be ready
-  await new Promise(resolve => setTimeout(resolve, 8000));
-}
-
-async function waitForWorkerReady() {
-  for (let i = 0; i < 30; i++) {
-    try {
-      const res = await fetch(`${WORKER_ORIGIN}/.well-known/hc/v1/health`);
-      if (res.ok) {
-        console.log("[AUDIT] Worker is ready");
-        return;
-      }
-    } catch (e) {
-      console.log("[AUDIT] Worker not ready yet:", e.message);
-    }
-    await new Promise(resolve => setTimeout(resolve, 1000));
-  }
-  throw new Error("Worker did not become ready in time");
-}
-
-test.beforeAll(async () => {
-  await resetD1();
-  await waitForWorkerReady();
+test.beforeEach(async () => {
+  const persist = process.env.CITY_GAME_TEST_D1_DIR;
+  if (!persist) throw new Error("Set CITY_GAME_TEST_D1_DIR to the isolated browser fixture database");
+  execFileSync(process.execPath, ["worker/scripts/city-game-local-reset.mjs", persist, "--state-only"], { timeout: 30000 });
 });
 
 const BASE58_ALPHABET =
@@ -116,9 +90,16 @@ async function registerPlayerCredential(page, faction) {
 
 async function getScanPage(page) {
   return page.goto(
-    `${WORKER_ORIGIN}/c/${SEASON_ROOT_PROFILE}?q=${TEST_QR_ID}`,
+    `${WORKER_ORIGIN}/c/${SEASON_ROOT_PROFILE}?q=${TEST_QR_ID}&api=${encodeURIComponent(WORKER_ORIGIN)}`,
     { waitUntil: "networkidle" }
   );
+}
+
+async function captureRelay(page) {
+  const response = page.waitForResponse(res => res.url().includes("/game-contribute"));
+  await page.click("#scan-game-capture-submit");
+  expect((await response).status()).toBe(200);
+  await expect(page.locator("#scan-game-success-screen")).toBeVisible();
 }
 
 async function selectFaction(page, faction) {
@@ -167,52 +148,40 @@ test.describe("Audit Screenshots", () => {
   });
 
   test("5. Relay held by player's faction (Blue)", async ({ page }) => {
-    page.on("console", msg => console.log("[PAGE LOG]", msg.type(), msg.text()));
-    page.on("pageerror", err => console.log("[PAGE ERROR]", err.message));
     await registerPlayerCredential(page, "blue");
     await getScanPage(page);
     await goThroughFactionPicker(page, "blue");
-    await page.waitForTimeout(2000);
-    await page.evaluate(() => {
-      console.log("[AUDIT] localStorage hc_player_private_key_base58:", localStorage.getItem("hc_player_private_key_base58"));
-      console.log("[AUDIT] localStorage hc_player_credential_cr_season_01_wake:", localStorage.getItem("hc_player_credential_cr_season_01_wake"));
-      const btn = document.getElementById("scan-game-capture-submit");
-      console.log("[AUDIT] submit button:", btn, btn?.disabled, btn?.hidden, btn?.parentElement?.hidden);
-    });
-    await page.waitForSelector("#scan-game-capture-submit:not([disabled])", { timeout: 15000 });
-    await page.click("#scan-game-capture-submit");
-    await page.waitForResponse((res) => res.url().includes("/game-contribute"));
-    await page.waitForSelector("#scan-game-success-screen:not([hidden])");
+    await captureRelay(page);
     await page.screenshot({ path: ".kilo/scan-screenshots-audit/5-relay-held-by-player.png", fullPage: true });
   });
 
-  test("6. Relay held by rival faction (Red)", async ({ page }) => {
-    // First, make sure Blue holds it
-    await registerPlayerCredential(page, "blue");
-    await getScanPage(page);
-    await goThroughFactionPicker(page, "blue");
-    await page.click("#scan-game-capture-submit");
-    await page.waitForResponse((res) => res.url().includes("/game-contribute"));
-
-    // Now register Red and reload to see rival hold
+  test("6. Blue player sees rival Red hold", async ({ page, browser }) => {
     await registerPlayerCredential(page, "red");
     await getScanPage(page);
-    // Red already has credential, so should see capture screen directly with Blue holding
-    await page.screenshot({ path: ".kilo/scan-screenshots-audit/6-relay-held-by-rival.png", fullPage: true });
+    await goThroughFactionPicker(page, "red");
+    await captureRelay(page);
+
+    const rival = await browser.newPage({ viewport: page.viewportSize()! });
+    try {
+      await registerPlayerCredential(rival, "blue");
+      await getScanPage(rival);
+      await goThroughFactionPicker(rival, "blue");
+      await rival.screenshot({ path: ".kilo/scan-screenshots-audit/6-relay-held-by-rival.png", fullPage: true });
+    } finally {
+      await rival.close();
+    }
   });
 
   test("7. Successful capture confirmation", async ({ page }) => {
     await registerPlayerCredential(page, "blue");
     await getScanPage(page);
     await goThroughFactionPicker(page, "blue");
-    await page.click("#scan-game-capture-submit");
-    await page.waitForResponse((res) => res.url().includes("/game-contribute"));
-    await page.waitForSelector("#scan-game-success-screen:not([hidden])");
+    await captureRelay(page);
     await page.screenshot({ path: ".kilo/scan-screenshots-audit/7-capture-confirmation.png", fullPage: true });
   });
 
   test("8. Main city map", async ({ page }) => {
-    await page.goto(`${WORKER_ORIGIN}/play/cedar-rapids/map/`, { waitUntil: "networkidle" });
+    await page.goto(`${PAGES_ORIGIN}/play/cedar-rapids/map/?api=${encodeURIComponent(WORKER_ORIGIN)}`, { waitUntil: "networkidle" });
     await page.screenshot({ path: ".kilo/scan-screenshots-audit/8-city-map.png", fullPage: true });
   });
 });

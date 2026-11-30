@@ -48,13 +48,13 @@ test.describe("Find public networks (/play/season/)", () => {
     await expect(page.getByRole("heading", { name: "What a scan proves" })).toBeVisible();
   });
 
-  test("home dashboard link returns to landing discovery", async ({ page }) => {
+  test("home link returns to the Humanity homepage", async ({ page }) => {
     await page.goto("/play/season/");
     await page.getByRole("link", { name: "Home dashboard" }).click();
     await expect(page).toHaveURL(/\/$/);
     await expect(
       page.getByRole("heading", {
-        name: /Check what's true right now before you knock, pick up, or show up/i,
+        name: "Make the physical world interactive.",
       })
     ).toBeVisible();
   });

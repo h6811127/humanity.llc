@@ -23,7 +23,7 @@ npm run verify:landing
 npm run verify:public-network-player-flow
 ```
 
-Rehearse upgrade and rollback with an isolated D1 database. Do not use `--remote` in rehearsal or reuse the committed `preview_database_id` (it equals the production ID). Exercise enrollment and contributions before and after the cutover. Check public board and scan flows on mobile and desktop, including the ended/unavailable season fallback and WebKit. Run Agent A's final publication and authorization tests by the paths in the approved commit.
+Rehearse upgrade and rollback with an isolated D1 database. Do not use `--remote` in rehearsal or reuse the committed `preview_database_id` (it equals the production ID). Exercise enrollment and contributions before and after the cutover. Check public board and scan flows on mobile and desktop, including the ended/unavailable season fallback and WebKit. Run Agent A's final publication and authorization tests by the paths in the approved commit. The Pixel 5 `city-game-relay-capture.spec.ts` suite is the Worker-backed mobile regression: it includes fresh enrollment, real capture, map sync, cooldown, reinforce, and recapture. The legacy `city-game-mobile-journey-real.spec.ts` uses fixed local origins and injects replacement UI handlers; do not count it as end-to-end evidence. Keep a real-device walk as an operator sign-off.
 
 ## 2. Seal Exact Artifacts
 
@@ -33,7 +33,7 @@ Create a **disposable build checkout** at the candidate SHA and a separate **cle
 npx wrangler deploy --dry-run -c worker/wrangler.toml --outdir "$WORKER_BUILD_DIR"
 ```
 
-To the empty `$WORKER_DIR`, copy only the emitted entry point and required runtime modules or assets. Reject symlinks; omit source maps and build metadata that Wrangler does not upload as modules. Record the entry path as `$WORKER_ENTRY` (inside `$WORKER_DIR`). Rehearse the `--no-bundle` upload layout against staging, including module resolution. If the final Worker changes packaging or requires additional upload inputs, amend and re-review the artifact procedure before promoting.
+To the empty `$WORKER_DIR`, copy only the emitted entry point and required runtime modules or assets. Wrangler may emit the bundle under the working directory as well as the requested output directory; confirm the actual output paths. Reject symlinks; omit source maps and build metadata that Wrangler does not upload as modules. Record the entry path as `$WORKER_ENTRY` (inside `$WORKER_DIR`). Rehearse the `--no-bundle` upload layout against staging, including module resolution. If the final Worker changes packaging or requires additional upload inputs, amend and re-review the artifact procedure before promoting.
 
 For Pages, stage reviewed committed public paths under `$PAGES_DIR`; overlay the generated `js/build-meta.mjs` and `data/city-game-seasons-index.json` from the same build. Keep `_headers` and `_redirects`. Do not publish raw `site/`, unapproved `site/dev/`, fixtures, public sample secrets, local bindings, screenshots, private QR packs, or hidden files. Resolve any links to excluded paths before promotion. Inventory the original and staged trees so accidental omissions are visible. Both directories must be disjoint and outside the clean checkout; keep approval and manifest files outside both.
 
@@ -49,7 +49,7 @@ Have the security owner review the path inventory and record the manifest SHA-25
 
 ## 3. Lock And Verify D1
 
-The former push-triggered Worker and Pages deployments are replaced by **read-only release preflight**. Before any production writes, the release owner must confirm those legacy workflows cannot be dispatched from an old ref, cancel any queued deploys, switch off independent Cloudflare Pages Git auto-deploy if enabled, and exclude other CLI, dashboard, and deploy-hook operators for the window. CI cannot lock those channels. Use a scoped operator token as documented in [Cloudflare access](CLOUDFLARE_CI_SECRETS.md).
+The former push-triggered Worker and Pages deployments are replaced by **read-only release preflight**. Before any production writes, the release owner must confirm those legacy workflows cannot be dispatched from an old ref, cancel any queued deploys, disable independent Cloudflare Pages Git auto-deploy or Workers Builds if enabled, and exclude other CLI, dashboard, external CI and deploy-hook operators for the window. Verify the release branch cannot trigger a production or public preview upload. CI cannot lock those channels. Use a scoped operator token as documented in [Cloudflare access](CLOUDFLARE_CI_SECRETS.md).
 
 Record the current deployments and a verified safe fallback pair before starting:
 
