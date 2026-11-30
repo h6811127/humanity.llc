@@ -57,13 +57,13 @@ import {
   GAME_NODE_SCAN_FOOT,
   GAME_NODE_SCAN_PRIVACY_NOTE,
   gameNodeContributeEyebrow,
-  gameScanNextActionLine,
   type GameNodeScanContext,
 } from "../city-game/scan-view";
 import {
   factionControllerLabel,
   factionRelayStatusLabel,
   isGameFactionHold,
+  type GameFactionHold,
 } from "../city-game/factions";
 import {
   seasonWindowChip,
@@ -80,7 +80,6 @@ import {
   deriveCredentialCodeSync,
 } from "../../../site/js/qr-credential-code.mjs";
 import {
-  PUBLIC_NETWORK_RULES_PROVE_CTA,
   publicNetworkRulesProveHref,
 } from "../../../site/js/public-networks-portal-core.mjs";
 import {
@@ -227,12 +226,12 @@ export async function renderScanPage(
     </div>
     <p class="scan-offline-banner" id="scan-offline-banner" role="status" hidden>${escapeHtml(SCAN_OFFLINE_BANNER_TEXT)}</p>
     <p class="scan-truth-unverified-banner" id="scan-truth-unverified-banner" role="alert" hidden></p>
-    ${renderScanFreshnessBannerMarkup(freshness)}
+    ${isGameActiveRelayScan(vm) ? "" : renderScanFreshnessBannerMarkup(freshness)}
     <main class="screen scan-screen">
       ${renderScanHeroSection(vm, safety, pageOrigin, qrMarkup)}
-      ${renderScanActorBand(vm, pageOrigin)}
-      ${renderScanPostHeroTrust(vm, safety, pageOrigin)}
-      ${renderFooter(vm, pageOrigin)}
+      ${isGameActiveRelayScan(vm) ? "" : renderScanActorBand(vm, pageOrigin)}
+      ${isGameActiveRelayScan(vm) ? "" : renderScanPostHeroTrust(vm, safety, pageOrigin)}
+      ${isGameActiveRelayScan(vm) ? "" : renderFooter(vm, pageOrigin)}
     </main>
   </div>
   ${renderScanTabKeysScript(vm, pageOrigin, request, originEnv)}
@@ -243,9 +242,9 @@ export async function renderScanPage(
   ${renderScanFreshnessBannerScript()}
   ${renderScanSafetyHeaderScript()}
   ${renderScanLiveCheckArriveScript(pageOrigin, request, originEnv)}
-  ${renderScanActorBandScript(vm, pageOrigin, request, originEnv)}
-  ${renderScanAiExplainScript(vm, pageOrigin, request, originEnv)}
-  ${renderScanMerchFunnelScript(pageOrigin, request, originEnv)}
+  ${isGameActiveRelayScan(vm) ? "" : renderScanActorBandScript(vm, pageOrigin, request, originEnv)}
+  ${isGameActiveRelayScan(vm) ? "" : renderScanAiExplainScript(vm, pageOrigin, request, originEnv)}
+  ${isGameActiveRelayScan(vm) ? "" : renderScanMerchFunnelScript(pageOrigin, request, originEnv)}
   ${renderScanGameContributeScript(vm, pageOrigin, request, originEnv)}
   ${renderScanGamePledgeScript(vm, pageOrigin, request, originEnv)}
   ${renderScanLostItemOfferScript(vm, pageOrigin, request, originEnv)}
@@ -327,55 +326,136 @@ function isGameNodeOnboardingScan(vm: ScanViewModel): boolean {
   return Boolean(vm.gameNode?.enabled && vm.gameNode.mode !== "fallback");
 }
 
-/** Game-first onboarding band — city-game nodes only (scan front door). */
+/** Relay capture/reinforce band — game-first full-screen UX for game_node scans. */
 function renderGameNodeOnboardingBand(
   vm: ScanViewModel,
   gameNode: GameNodeScanContext
 ): string {
   const season = resolveSeasonById(gameNode.seasonId);
   const rulesPath = season?.rules_path?.trim() || "/play/season/";
-  const rulesProvePath = publicNetworkRulesProveHref(rulesPath);
   const boardPath =
     seasonBoardPathWithNode(rulesPath, gameNode.nodeId) ??
     `${rulesPath.replace(/\/?$/, "/")}map/`;
-  const identity = season?.title?.trim() || "Wake the city · Signal War";
   const { display } = scanHeroDisplay(vm);
   const locationName =
     display.kind === "status_plate"
       ? display.objectLabel
       : vm.manifestoLine?.split("\n")[0]?.trim() ?? "Game node";
-  const stateLine =
-    display.kind === "status_plate"
-      ? display.statusLine
-      : vm.manifestoLine?.split("\n").slice(1).join(" ").trim() ?? "";
+  const roleEyebrow = gameNode.roleEyebrow;
+  const relayHold = gameNode.gameMeta.held_by_faction ?? null;
+  const isNeutral = !relayHold || relayHold === "neutral";
+  const holdLabel = factionControllerLabel(relayHold as GameFactionHold | null | undefined);
+  const heldUntil = relayHold && gameNode.gameMeta.held_until
+    ? ` · until ${escapeHtml(gameNode.gameMeta.held_until.slice(0, 16).replace("T", " "))}`
+    : "";
+  const compromised = Boolean(gameNode.gameMeta.compromised);
+  const contributeCap = findScanCapability(vm.capabilities, "contribute");
+  const canAct =
+    gameNode.mode === "game" &&
+    gameNode.showsContribute &&
+    Boolean(contributeCap?.available && contributeCap);
+  const isCapture = gameNode.contributeMode === "capture";
+  const isReinforce = gameNode.contributeMode === "reinforce";
+  const isCaptureOrReinforce = canAct && (isCapture || gameNode.contributeMode === "reinforce");
+  const eyebrow = gameNodeContributeEyebrow(gameNode.contributeMode ?? "capture", gameNode.district);
+  const actionLabel = isReinforce ? GAME_CAPTURE_REINFORCE_SUBMIT_LABEL : GAME_CAPTURE_CONTRIBUTE_SUBMIT_LABEL;
   const seasonStatus = seasonWindowOnboardingStatus(
     gameNode.seasonWindowPhase,
     season ?? undefined
   );
-  const consequence = gameNode.coopHint?.trim() ?? stateLine;
-  const contributeCap = findScanCapability(vm.capabilities, "contribute");
-  const nextAction = gameScanNextActionLine(gameNode, {
-    contributeAvailable: Boolean(contributeCap?.available && contributeCap),
-    pledgeAvailable: gameNode.showsPledge,
-  });
   const tagline = gameScanPrivacyTagline(season);
-  const stateBlock = stateLine && stateLine !== consequence
-    ? `<p class="scan-game-onboarding-state">${escapeHtml(stateLine)}</p>`
-    : "";
-  return `<section class="scan-game-onboarding" aria-labelledby="scan-game-onboarding-heading">
-  <p class="scan-game-onboarding-identity">${escapeHtml(identity)}</p>
-  <p class="scan-game-onboarding-season">${escapeHtml(seasonStatus)}</p>
-  <h1 class="scan-game-onboarding-location" id="scan-game-onboarding-heading">${escapeHtml(locationName)}</h1>
-  <p class="scan-game-onboarding-role">${escapeHtml(gameNode.roleEyebrow)}</p>
-  ${stateBlock}
-  ${consequence ? `<p class="scan-game-onboarding-consequence" role="note">${escapeHtml(consequence)}</p>` : ""}
-  <p class="scan-game-onboarding-next">${escapeHtml(nextAction)}</p>
-  <div class="scan-game-onboarding-actions" role="navigation" aria-label="City game next steps">
-    <a class="scan-game-onboarding-cta scan-game-onboarding-cta--primary" href="${escapeHtml(boardPath)}">Open board</a>
-    <a class="scan-game-onboarding-cta scan-game-onboarding-cta--secondary" href="${escapeHtml(rulesProvePath)}">${escapeHtml(PUBLIC_NETWORK_RULES_PROVE_CTA)}</a>
-  </div>
-  <p class="scan-game-privacy-tagline" role="note">${escapeHtml(tagline)}</p>
-</section>`;
+  const factionCards = [
+    { id: "red", label: "Red team", color: "#db1b43" },
+    { id: "blue", label: "Blue team", color: "#0a84ff" },
+    { id: "green", label: "Green team", color: "#248a3d" },
+    { id: "yellow", label: "Yellow team", color: "#ffc107" },
+  ]
+    .map((f) => `<button type="button" class="scan-game-faction-card" data-faction="${escapeHtml(f.id)}" style="--faction-color: ${escapeHtml(f.color)};">
+      <span class="scan-game-faction-card-dot" style="background: ${escapeHtml(f.color)};"></span>
+      <span class="scan-game-faction-card-label">${escapeHtml(f.label)}</span>
+    </button>`)
+    .join("\n    ");
+
+  const cooldownUntil = gameNode.gameMeta.cooldown_until ?? null;
+
+  const factionPickerScreen = `
+    <div id="scan-game-faction-picker" class="scan-game-screen scan-game-screen--picker" hidden aria-labelledby="scan-game-picker-heading">
+      <div class="scan-game-screen-inner">
+        <p class="scan-game-eyebrow">Wake the City · Signal War</p>
+        <h1 id="scan-game-picker-heading">Choose your faction</h1>
+        <p class="scan-game-lead">Pick a team for Signal War on this device only.</p>
+        <div class="scan-game-faction-grid">${factionCards}</div>
+        <button type="button" class="scan-game-primary-btn" id="scan-game-faction-save" disabled>Save faction</button>
+        <p class="scan-game-note">Choice saved locally — not on the server.</p>
+      </div>
+    </div>`;
+
+  const captureScreen = `
+    <div id="scan-game-capture-screen" class="scan-game-screen scan-game-screen--capture" hidden aria-labelledby="scan-game-capture-heading" data-relay-hold="${escapeHtml(String(relayHold ?? ""))}">
+      <div class="scan-game-screen-inner">
+        <p class="scan-game-eyebrow">Wake the City · Relay Capture</p>
+        <h1 id="scan-game-capture-heading">Claim this relay</h1>
+        <div class="scan-game-faction-grid">${factionCards}</div>
+        <p class="scan-game-cooldown-timer" id="scan-game-cooldown-timer" hidden></p>
+        <button type="button" class="scan-game-primary-btn scan-game-primary-btn--capture" id="scan-game-capture-submit" data-relay-action="${isReinforce ? "reinforce" : "capture"}">${escapeHtml(actionLabel)}</button>
+        <p class="scan-game-capture-hint">Your signed player credential proves your faction allegiance.</p>
+      </div>
+    </div>`;
+
+  const successScreen = `
+    <div id="scan-game-success-screen" class="scan-game-screen scan-game-screen--success" hidden aria-labelledby="scan-game-success-heading">
+      <div class="scan-game-screen-inner">
+        <span class="scan-game-success-badge">✓</span>
+        <h1 id="scan-game-success-heading">Relay secured</h1>
+        <p class="scan-game-lead" id="scan-game-success-message">Your faction now holds this relay.</p>
+        <a href="${escapeHtml(boardPath)}" class="scan-game-primary-btn" id="scan-game-return-to-city-map">Open city map</a>
+      </div>
+    </div>`;
+
+  const unavailableScreen = `
+    <div id="scan-game-unavailable-screen" class="scan-game-screen scan-game-screen--unavailable" hidden aria-labelledby="scan-game-unavailable-heading">
+      <div class="scan-game-screen-inner">
+        <h1 id="scan-game-unavailable-heading">Relay unavailable</h1>
+        <p class="scan-game-lead" id="scan-game-unavailable-message">${compromised ? "This relay is compromised and cannot be captured right now." : seasonStatus || "This relay is not accepting contributions."}</p>
+        <a href="${escapeHtml(boardPath)}" class="scan-game-primary-btn" id="scan-game-return-to-city-map-unavailable">Open city map</a>
+      </div>
+    </div>`;
+
+  const statusPanel = `
+    <div id="scan-game-contribute-status-panel" hidden>
+      <p class="scan-game-contribute-status" id="scan-game-contribute-status" aria-live="polite"></p>
+    </div>`;
+
+  const consequence = gameNode.coopHint?.trim() ?? "";
+
+  const isRelayMode = gameNode.contributeMode === "capture" || gameNode.contributeMode === "reinforce";
+
+  const screens = isCaptureOrReinforce
+    ? `${factionPickerScreen}${captureScreen}${successScreen}${unavailableScreen}`
+    : isRelayMode
+      ? unavailableScreen
+      : "";
+
+  return `<section class="scan-game relay-game-primary" aria-labelledby="scan-game-heading">
+    <div class="scan-game-header">
+      <p class="scan-game-eyebrow">${escapeHtml(eyebrow)}</p>
+      <h1 id="scan-game-heading">${escapeHtml(locationName)}</h1>
+      <p class="scan-game-role">${escapeHtml(roleEyebrow)}</p>
+      <p class="scan-game-status ${isNeutral ? "scan-game-status--neutral" : "scan-game-status--held"}" id="scan-game-relay-status">
+        <span class="scan-game-status-label">Relay hold:</span>
+        <span class="scan-game-status-value" id="scan-game-relay-hold-value">${escapeHtml(holdLabel)}${escapeHtml(heldUntil)}</span>
+      </p>
+      ${tagline ? `<p class="scan-game-tagline" role="note">${escapeHtml(tagline)}</p>` : ""}
+      ${seasonStatus ? `<p class="scan-game-season-status" role="note">${escapeHtml(seasonStatus)}</p>` : ""}
+      <a href="${escapeHtml(boardPath)}" class="scan-game-map-link">Open city map</a>
+    </div>
+    ${screens}
+    ${statusPanel}
+    <details class="scan-game-details">
+      <summary>Signed object details</summary>
+      ${consequence ? `<p class="scan-game-consequence" role="note">${escapeHtml(consequence)}</p>` : ""}
+    </details>
+  </section>`;
 }
 
 function renderGameNodeCollapsedState(
@@ -450,6 +530,19 @@ ${blocks}
   return blocks;
 }
 
+/** True when this scan page is a game-active relay capture/reinforce page. */
+function isGameActiveRelayScan(vm: ScanViewModel): boolean {
+  const contributeCap = findScanCapability(vm.capabilities, "contribute");
+  const contributeMode = gameContributeModeFromCapability(contributeCap);
+  return Boolean(
+    vm.gameNode?.mode === "game" &&
+      vm.gameNode?.showsContribute &&
+      contributeCap?.available &&
+      contributeCap &&
+      (contributeMode === "capture" || contributeMode === "reinforce")
+  );
+}
+
 function renderScanHeroSection(
   vm: ScanViewModel,
   safety: ScanSafetyModel,
@@ -478,6 +571,9 @@ function renderScanHeroSection(
     contributeCap?.available && contributeMode && vm.gameNode
       ? ` data-game-contribute="1" data-game-contribute-mode="${escapeHtml(contributeMode)}" data-season-id="${escapeHtml(vm.gameNode.seasonId)}"`
       : "";
+  const cooldownAttr = vm.gameNode?.gameMeta?.cooldown_until
+    ? ` data-cooldown-until="${escapeHtml(vm.gameNode.gameMeta.cooldown_until)}"`
+    : "";
   const lostItemOfferAttr = isScanCapabilityAvailable(vm.capabilities, "offer")
     ? ` data-lost-item-offer="1"`
     : "";
@@ -493,12 +589,21 @@ function renderScanHeroSection(
       ? renderLostItemCreateHint(origin)
       : "";
   const merchFunnelHint = isMerchFunnelScan(vm) ? renderMerchFunnelHint(origin) : "";
-  const gameContributeBlock = renderGameContributeBlock(vm);
+  const gameContributeBlock =
+    vm.gameNode?.mode === "game" &&
+    vm.gameNode?.showsContribute &&
+    Boolean(contributeCap?.available && contributeCap) &&
+    (contributeMode === "capture" || contributeMode === "reinforce")
+      ? ""
+      : renderGameContributeBlock(vm);
   const gamePledgeBlock = vm.gameNode ? renderGamePledgeBlock(vm.gameNode) : "";
   const gamePledgeAttr =
     vm.gameNode?.showsPledge
       ? ` data-game-pledge="1" data-season-id="${escapeHtml(vm.gameNode.seasonId)}"`
       : "";
+  const gameActiveAttr = isGameActiveRelayScan(vm)
+    ? ` data-game-active="1"`
+    : "";
   const lostItemOfferBlock = renderLostItemOfferBlock(vm);
   const ownerRestoreCta = renderScanOwnerRestoreCta(vm, origin);
   const qrBlock = scanHeroQrBlock(vm, qrMarkup);
@@ -510,7 +615,7 @@ function renderScanHeroSection(
     : "";
 
   return `<div class="scan-pass-layer">
-<article class="scan-hero scan-status-panel scan-safety-header scan-live-check--pending" id="scan-safety-header" aria-label="Live check"${profileAttr}${qrAttr}${ssrKindAttr}${scanRoomAttr}${objectAttr}${scanActiveAttr}${merchFunnelAttr}${gameContributeAttr}${gamePledgeAttr}${lostItemOfferAttr}>
+<article class="scan-hero scan-status-panel scan-safety-header scan-live-check--pending" id="scan-safety-header" aria-label="Live check"${profileAttr}${qrAttr}${ssrKindAttr}${scanRoomAttr}${objectAttr}${scanActiveAttr}${merchFunnelAttr}${gameContributeAttr}${cooldownAttr}${gamePledgeAttr}${lostItemOfferAttr}${gameActiveAttr}>
   <header class="scan-hero-head">
     ${renderScanHeroHost()}
     ${renderHeroStatusStrip(vm)}
@@ -789,6 +894,7 @@ function renderGameContributeBlock(vm: ScanViewModel): string {
   ) {
     return "";
   }
+  if (!contributeMode) return "";
 
   const meta = gameNode.gameMeta;
   const progress = meta.collective_progress ?? 0;
@@ -861,8 +967,8 @@ function renderGameContributeBlock(vm: ScanViewModel): string {
   <p class="scan-game-contribute-lead" id="scan-game-contribute-label">${escapeHtml(lead)}</p>
   ${progressBlock}
   ${firstScanNote}
-  <label class="scan-game-contribute-field-label" for="scan-game-contribute-code">${escapeHtml(GAME_CONTRIBUTE_SITE_CODE_LABEL)}</label>
-  <input class="scan-game-contribute-input" id="scan-game-contribute-code" name="site_code" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32" placeholder="${escapeHtml(placeholder)}" />
+  ${!isCapture ? `<label class="scan-game-contribute-field-label" for="scan-game-contribute-code">${escapeHtml(GAME_CONTRIBUTE_SITE_CODE_LABEL)}</label>
+  <input class="scan-game-contribute-input" id="scan-game-contribute-code" name="site_code" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32" placeholder="${escapeHtml(placeholder)}" />` : ""}
   ${factionBlock}
   <div class="scan-game-contribute-status-panel" id="scan-game-contribute-status-panel" hidden>
     <p class="scan-game-contribute-status" id="scan-game-contribute-status" aria-live="polite"></p>
@@ -872,9 +978,12 @@ function renderGameContributeBlock(vm: ScanViewModel): string {
 
 function buildGameNodeScanHero(vm: ScanViewModel): { main: string; foot: string } {
   const gameNode = vm.gameNode!;
+  const collapsed = isGameActiveRelayScan(vm)
+    ? ""
+    : renderGameNodeCollapsedState(vm, gameNode);
   return {
     main: `${renderGameNodeOnboardingBand(vm, gameNode)}
-    ${renderGameNodeCollapsedState(vm, gameNode)}`,
+    ${collapsed}`,
     foot: GAME_NODE_SCAN_FOOT,
   };
 }
@@ -1783,7 +1892,7 @@ function renderScanGameContributeScript(
     return "";
   }
   const assetOrigin = pagesJsOrigin(origin, request, originEnv);
-  const mod = JSON.stringify(`${assetOrigin}/js/scan-game-contribute.mjs?v=3`);
+  const mod = JSON.stringify(`${assetOrigin}/js/scan-game-contribute.mjs?v=4`);
   return `<script type="module" src=${mod}></script>`;
 }
 

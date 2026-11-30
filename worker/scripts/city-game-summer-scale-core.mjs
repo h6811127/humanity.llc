@@ -153,7 +153,7 @@ export function validateSummerOpenFootprint(
     }
     const codes = season.contribute_codes ?? {};
     if (!codes[nodeId]?.code?.trim()) {
-      issues.push(`${nodeId}: relay_capture_nodes requires contribute_codes.code.`);
+      warnings.push(`${nodeId}: relay_capture_nodes contribute_codes.code not in public JSON (codes are private).`);
     }
   }
 

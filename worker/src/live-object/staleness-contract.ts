@@ -20,7 +20,7 @@ export const STALE_DISCLOSURE_CACHE =
 export function maxAgeSecondsFromCacheControl(cacheControl: string): number {
   const match = cacheControl.match(/max-age=(\d+)/);
   if (match) return Number(match[1]);
-  return 60;
+  return 0;
 }
 
 export function defaultCacheControlForScanKind(kind: ScanPageKind): string {

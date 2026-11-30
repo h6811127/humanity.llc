@@ -10,8 +10,8 @@
     "libraryScan": "http://127.0.0.1:8787/c/CEenC57QN9qqnr2x5L89cbWt?q=qr_hfiQzG53d6oj25aq",
     "riverScan": "http://127.0.0.1:8787/c/CEenC57QN9qqnr2x5L89cbWt?q=qr_aV3BcFtid5NBfCuM",
     "siteCodes": {
-      "witness": "CR-WITNS-4P",
-      "quorum": "CR-LANTERN-7K"
+      "witness": "CR-DUMMY-S-4P",
+      "quorum": "CR-DUMMY-N-7K"
     },
     "labels": {
       "cabinet": "Czech Village cabinet",

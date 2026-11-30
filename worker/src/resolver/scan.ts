@@ -116,6 +116,7 @@ export async function handleGetScan(
     env: {
       CITY_GAME_ENABLED: env.CITY_GAME_ENABLED,
       CITY_GAME_LOCAL_PLAY_OPEN: env.CITY_GAME_LOCAL_PLAY_OPEN,
+      CITY_GAME_OPERATOR_DIGITAL_PLAY: env.CITY_GAME_OPERATOR_DIGITAL_PLAY,
     },
     season: season ?? undefined,
   });
