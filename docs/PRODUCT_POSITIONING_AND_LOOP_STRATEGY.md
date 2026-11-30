@@ -23,7 +23,9 @@
 
 ---
 
-## Front door strategy (June 2026 · north star locked 2026-08-28)
+## Front door strategy
+
+**November 2026 decision:** Humanity's homepage introduces the mission, **Make the physical world interactive**, and the vision of a general-purpose platform for creating, publishing and discovering interactive physical-world experiences. Discovery lives at `/discover/`. Wake the City is the flagship limited, digital-first demonstration, not the company identity or an available self-serve game builder. `/build/` distinguishes creating one live object today from discussing pilot deployments. See [`SYSTEM_INVARIANTS.md`](SYSTEM_INVARIANTS.md) for the current homepage contract. The following discovery-first homepage decisions are historical; their guidance on sparse catalog honesty and separation of product identity from beachhead density still applies to discovery.
 
 ### North star vs beachhead (do not conflate)
 

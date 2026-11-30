@@ -43,7 +43,8 @@ describe("public network player flow pages (shell regression)", () => {
     expect(home).toContain("See all listed public networks");
     expect(home).toContain('href="/play/cedar-rapids/#rules-prove-title"');
     expect(home).toContain(PUBLIC_NETWORK_RULES_PROVE_CTA);
-    expect(home).toContain("public-networks-portal.mjs?v=15");
+    expect(home).toContain('href="/play/cedar-rapids/map/"');
+    expect(home).not.toContain("public-networks-portal.mjs");
   });
 
   it("catalog page links home and hydrates portal", () => {

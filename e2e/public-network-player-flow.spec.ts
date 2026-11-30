@@ -64,8 +64,7 @@ test.describe("public network player flow (integrator)", () => {
 
     await page.goto("/");
     await page
-      .locator("#public-networks-results")
-      .getByRole("link", { name: "Open board" })
+      .getByRole("link", { name: "Open the game board" })
       .click();
     await expect(page).toHaveURL(/\/play\/cedar-rapids\/map\//);
 

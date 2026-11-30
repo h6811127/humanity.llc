@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Build with Humanity</title>
+  <meta name="description" content="Start with one live object or talk with Humanity about a pilot for an interactive physical-world experience." />
+  <meta name="theme-color" content="#101211" />
+  <meta name="color-scheme" content="dark" />
+  <link rel="icon" href="/assets/red_qr_transparent_bg.png" type="image/png" />
+  <style>
+    :root{color-scheme:dark;--bg:#101211;--panel:#19201b;--text:#f0f3ef;--muted:#b8c1ba;--accent:#a4beab;--line:#35443a;--gutter:clamp(24px,5vw,40px);font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);line-height:1.6}
+    a{color:inherit} a:hover{color:var(--accent)}
+    a:focus-visible{outline:2px solid var(--accent);outline-offset:5px}
+    .wrap{max-width:1140px;margin:auto;padding-inline:var(--gutter)}
+    .top,footer{border-block-end:1px solid var(--line)}
+    .top .wrap,footer .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-block:16px}
+    .brand{font-weight:750;letter-spacing:-.03em;text-decoration:none}
+    .brand::before{content:"";display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;background:var(--accent);vertical-align:2px}
+    nav{display:flex;gap:clamp(12px,3vw,24px);font-size:14px;font-weight:600;color:var(--muted)}
+    nav a{text-decoration:none} nav [aria-current]{color:var(--text);text-decoration:underline;text-underline-offset:6px}
+    .hero{display:grid;gap:32px;align-items:center;padding-block:clamp(48px,7vw,92px) 48px}
+    .eyebrow{margin:0 0 12px;color:var(--accent);text-transform:uppercase;letter-spacing:.16em;font-size:12px;font-weight:750}
+    h1,h2,h3{letter-spacing:-.045em;line-height:1.06;margin:0 0 16px}
+    h1{font-size:clamp(42px,6vw,72px);max-width:10ch}
+    h2{font-size:clamp(28px,4vw,40px)} h3{font-size:24px}
+    p{margin:0 0 20px;color:var(--muted);max-width:60ch}
+    img{display:block;width:100%;height:auto;border-radius:24px;border:1px solid var(--line)}
+    .options{display:grid;gap:16px;margin-top:28px}
+    .card{display:flex;flex-direction:column;align-items:flex-start;padding:clamp(22px,4vw,36px);border:1px solid var(--line);border-radius:24px;background:var(--panel)}
+    .button{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:8px 22px;border:1px solid var(--line);border-radius:100px;text-align:center;text-decoration:none;font-weight:750;font-size:15px;margin-top:auto}
+    .button.primary{background:var(--accent);color:#0b160e;border-color:transparent}.button:hover{filter:brightness(1.15)}
+    .proof{padding-block:40px 60px}.proof a{color:var(--accent);text-underline-offset:4px}
+    footer{border-top:1px solid var(--line);border-bottom:0;color:var(--muted);font-size:14px}
+    @media(min-width:700px){.hero,.options{grid-template-columns:1fr 1fr}.hero{gap:clamp(40px,6vw,80px)}}
+    @media(max-width:479px){.button{width:100%}}
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="/">Humanity</a>
+      <nav aria-label="Main navigation">
+        <a href="/discover/">Explore</a>
+        <a href="/build/" aria-current="page">Build</a>
+        <a href="/create/">Create</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="hero" aria-labelledby="build-title">
+      <div>
+        <p class="eyebrow">Build with Humanity</p>
+        <h1 id="build-title">Build something real.</h1>
+        <p>Bring your next experience to life with Humanity. Start with one object today, or work with us to explore a larger pilot.</p>
+        <a class="button primary" href="#build-paths">Find your starting point</a>
+      </div>
+      <img src="/images/landing/physical-world.svg" width="720" height="560" alt="An illustrated streetscape connects a doorway, a public marker and a gathering place." />
+    </section>
+    <section id="build-paths" aria-labelledby="paths-title">
+      <h2 id="paths-title">Two ways to start</h2>
+      <div class="options">
+        <article class="card">
+          <p class="eyebrow">Available today</p>
+          <h3>Start with one live object</h3>
+          <p>Make a live QR for an object or place. Update what people see when they scan it without reprinting the code.</p>
+          <a class="button" href="/create/">Open Create</a>
+        </article>
+        <article class="card">
+          <p class="eyebrow">Pilot conversations</p>
+          <h3>Design an experience together</h3>
+          <p>Tell us about the place, who will use it and what someone should be able to do there. Trails, puzzles and cultural experiences are pilot possibilities, not self-serve products.</p>
+          <a class="button primary" href="mailto:info@humanity.llc?subject=Humanity%20pilot">Request a pilot conversation</a>
+        </article>
+      </div>
+    </section>
+    <section class="proof" aria-labelledby="proof-title">
+      <p class="eyebrow">Flagship demonstration</p>
+      <h2 id="proof-title">See the idea in action</h2>
+      <p>Wake the City is our limited, digital-first game beta. It shows how a shared board can change as people participate, not a tool for publishing your own game.</p>
+      <a href="/play/cedar-rapids/">Open the Wake the City board &rarr;</a>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap"><a class="brand" href="/">Humanity</a><a href="/data-policy.html">Privacy</a><a href="mailto:info@humanity.llc">Contact</a></div>
+  </footer>
+</body>
+</html>

@@ -37,11 +37,10 @@ describe("device-emphasis-card-html", () => {
     expect(html).toContain(`styles.css?v=${LANDING_STYLES_CACHE_BUST}`);
   });
 
-  it("landing discovery CTA uses primary hero button to create", () => {
+  it("landing pilot CTA goes to the build page, not the create flow", () => {
     const html = readFileSync(join(root, "site/index.html"), "utf8");
-    expect(html).toContain('id="landing-start-object-cta"');
-    expect(html).toContain("Start with one live object");
-    expect(html).toContain('href="/create/"');
+    expect(html).toContain("Bring your next experience to life with Humanity");
+    expect(html).toContain('href="/build/">Explore pilot deployments');
     expect(html).not.toContain("landing-final-cta");
     expect(html).not.toContain("landing-cta-glass");
   });
@@ -80,10 +79,10 @@ describe("device-emphasis-card-html", () => {
     expect(html).not.toContain('class="landing-framing-tab"');
   });
 
-  it("landing discovery dashboard replaces launch doors", () => {
+  it("landing does not mount the discovery dashboard or launch doors", () => {
     const html = readFileSync(join(root, "site/index.html"), "utf8");
-    expect(html).toContain('id="public-networks-search"');
-    expect(html).toContain('id="public-networks-results"');
+    expect(html).not.toContain('id="public-networks-search"');
+    expect(html).not.toContain('id="public-networks-results"');
     expect(html).not.toContain('id="launch-doors"');
     expect(html).not.toContain("landing-launch-doors-list");
   });

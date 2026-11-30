@@ -3,86 +3,55 @@
  * Do not change without updating worker/tests/landing-copy-contract.test.ts and running
  * `npm run verify:landing`.
  *
- * @see docs/PRODUCT_POSITIONING_AND_LOOP_STRATEGY.md § Front door strategy (live world index)
- * @see docs/DISCOVERY_PROJECTION.md § WS-DISCOVER-P5
- * @see docs/MERCH_VISUAL_CHOREOGRAPHY.md § Landing carriers row
+ * @see docs/PRODUCT_POSITIONING_AND_LOOP_STRATEGY.md § Front door strategy
+ * @see docs/SYSTEM_INVARIANTS.md § Landing homepage
  */
 
-/** Bump when hero / world-index framing or structure changes intentionally. */
-export const LANDING_COPY_CONTRACT_VERSION = 17;
+/** Bump when hero framing or structure changes intentionally. */
+export const LANDING_COPY_CONTRACT_VERSION = 18;
 
 export const LANDING_STYLES_CACHE_BUST = "164";
 
 export const LANDING_REQUIRED_SNIPPETS = [
-  "Public programmable objects",
-  "Check what's true right now before you knock, pick up, or show up.",
-  "Browse the live public layer on real doors, tags, and places",
-  "A public index of listed places and boards",
-  "One region in the public index",
-  'id="landing-entry-shelves"',
-  "Live now",
-  "Open or paused",
-  "Return, relay, hours",
-  'id="landing-shelf-live-now"',
-  'id="landing-shelf-open-paused"',
-  'id="landing-shelf-return-hours"',
-  "Search places and boards",
-  'id="public-networks-search"',
-  'id="landing-places"',
-  'id="landing-places-results"',
-  'id="landing-places-near-me"',
-  'id="landing-places-privacy"',
-  'id="landing-places-region"',
-  'id="landing-places-all-regions"',
-  'id="landing-places-density"',
-  "Places near me",
-  "Sort near me",
-  "All regions",
-  "Location is used on your device to sort results; scans are not tracked.",
+  "Make the physical world interactive.",
+  "general-purpose creator platform to create, publish and discover interactive physical-world experiences.",
+  "Explore experiences",
+  "Build with Humanity",
+  'href="/discover/"',
+  'href="/build/"',
+  "Flagship demonstration",
+  "Limited beta: Wake the City",
+  "A world of possibilities",
+  "Technology that respects people",
+  "Bring your next experience to life with Humanity",
+  "Opening a place is not logged by default",
+  "Season availability: check the board",
+  "Configured game node names and coordinates are not verified physical locations.",
+  "Explore pilot deployments",
   'href="/data-policy.html"',
-  "Boards &amp; seasons",
-  'id="public-networks-results"',
-  'href="/play/season/"',
-  "See all listed public networks",
-  "What a scan proves",
-  "reference public network",
-  'id="landing-live-object-carriers"',
-  "Live object carriers",
-  "Unique QR on fabric — preview before checkout",
-  'href="/shop/customize/?product=glitch_hoodie_v1"',
-  "Customize Glitch hoodie",
   'href="/shop/"',
-  "See all carriers",
-  "Buying merch does not verify you",
-  'id="landing-try-live-object"',
-  "Try a live object",
-  "company demo plate",
-  "landing-try-live-object.mjs?v=1",
-  'id="landing-start-object-cta"',
-  "Start with one live object",
   'href="/create/"',
-  "landing-trust-chips",
-  "No account",
-  "Community-run boards",
-  "No scan surveillance",
-  "No scan trails",
-  "No behavioral dossiers",
-  "The sticker stays — the status changes.",
-  'id="landing-learn-trust"',
-  "public-networks-portal.css?v=12",
-  "discovery-region-browse.css?v=5",
+  'href="/play/cedar-rapids/"',
+  "Built for participation, not surveillance",
+  'id="hp-content"',
   `styles.css?v=${LANDING_STYLES_CACHE_BUST}`,
-  "public-networks-portal.mjs?v=15",
-  'id="landing-public-docket"',
-  'href="/docket/"',
-  "Public Docket · nonviolent accountability",
-  'id="landing-weird-practices"',
-  'href="/practices/"',
-  "Book of Weird Practices · for people with bodies",
 ];
 
 /** Reverted matrix copy — must never return on `/`. */
 export const LANDING_FORBIDDEN_SNIPPETS = [
+  "Public programmable objects",
+  "Check what's true right now before you knock, pick up, or show up.",
+  "Browse the live public layer",
+  "Places near me",
+  'id="landing-entry-shelves"',
+  'id="landing-places"',
+  'id="public-networks-search"',
+  'id="public-networks-results"',
+  'id="landing-live-object-carriers"',
+  'id="landing-try-live-object"',
+  'id="landing-start-object-cta"',
+  "public-networks-portal.mjs",
+  'src="/dev/',
   "Live state<br />on real objects.",
   'class="hc-emphasis-card__cta landing-hero-btn-primary"',
   "One use · status plate",
@@ -123,12 +92,10 @@ export const LANDING_FORBIDDEN_SNIPPETS = [
 
 /** Narrative sections must appear in document order. */
 export const LANDING_SECTION_ORDER_MARKERS = [
-  "Check what's true right now before you knock, pick up, or show up.",
-  'id="landing-entry-shelves"',
-  'id="public-networks-search"',
-  'id="landing-places"',
-  'id="public-networks-results"',
-  'id="landing-live-object-carriers"',
-  'id="landing-try-live-object"',
-  'id="landing-start-object-cta"',
+  "<h1>Make the physical world interactive.</h1>",
+  'id="hp-world"',
+  'id="hp-action"',
+  'id="hp-applications"',
+  'id="hp-build"',
+  'id="hp-trust"',
 ];

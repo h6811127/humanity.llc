@@ -15,50 +15,35 @@ import {
 const root = join(dirname(fileURLToPath(import.meta.url)), "../..");
 
 describe("landing messaging (Step 3)", () => {
-  it("landing meta and OG align with human-first public truth framing", () => {
+  it("landing meta and OG frame the mission and platform vision", () => {
     const html = readFileSync(join(root, "site/index.html"), "utf8");
-    expect(html).toContain("Check what's true right now");
-    expect(html).toContain("No scan trails");
+    expect(html).toContain("Make the physical world interactive · Humanity");
+    expect(html).toContain("Humanity is building a general-purpose creator platform");
     expect(html).not.toContain("Physical objects with programmable social state");
     expect(html).not.toContain("Live public objects. Not identity, not social media");
   });
 
-  it("landing hero leads with human truth line and entry shelves", () => {
+  it("landing leads with the mission and keeps privacy copy qualified", () => {
     const html = readFileSync(join(root, "site/index.html"), "utf8");
-    expect(html).toContain(
-      "Check what's true right now before you knock, pick up, or show up."
-    );
-    expect(html).toContain("Public programmable objects");
-    expect(html).toContain("Browse the live public layer on real doors, tags, and places");
-    expect(html).toContain("A public index of listed places and boards");
-    expect(html).toContain("One region in the public index");
+    expect(html).toContain("<h1>Make the physical world interactive.</h1>");
+    expect(html).toContain("Explore experiences");
+    expect(html).toContain('href="/discover/"');
+    expect(html).toContain("Build with Humanity");
+    expect(html).toContain('href="/build/"');
     expect(html).not.toContain("Current public truth on real doors, tags, and places");
     expect(html).not.toContain("what's happening around town this season");
-    expect(html).toContain('id="landing-entry-shelves"');
-    expect(html).toContain("Live now");
-    expect(html).toContain("Open or paused");
-    expect(html).toContain("Return, relay, hours");
-    expect(html).toContain("Search places and boards");
-    expect(html).toContain("Places near me");
-    expect(html).toContain("Boards &amp; seasons");
-    expect(html).toContain('id="landing-places"');
-    expect(html).toContain('id="public-networks-search"');
-    expect(html).toContain('id="public-networks-results"');
+    expect(html).not.toContain('id="landing-entry-shelves"');
+    expect(html).not.toContain('id="landing-places"');
     expect(html).not.toContain("Public live boards");
     expect(html).not.toContain("Search live places and boards");
-    expect(html).toContain('id="landing-live-object-carriers"');
-    expect(html).toContain("Live object carriers");
+    expect(html).not.toContain('id="landing-live-object-carriers"');
     expect(html).toContain('href="/shop/"');
-    expect(html).toContain("See all carriers");
-    expect(html).toContain('id="landing-try-live-object"');
-    expect(html).toContain("Try a live object");
-    expect(html).toContain("landing-try-live-object.mjs?v=1");
-    expect(html).toContain('id="landing-start-object-cta"');
-    expect(html).toContain("Start with one live object");
+    expect(html).not.toContain('id="landing-try-live-object"');
+    expect(html).not.toContain('id="landing-start-object-cta"');
     expect(html).toContain('href="/create/"');
-    expect(html).toContain("landing-trust-chips");
-    expect(html).toContain("No scan surveillance");
-    expect(html).toContain("No behavioral dossiers");
+    expect(html).toContain("Opening a place is not logged by default");
+    expect(html).toContain("We do not build scan trails or dossiers");
+    expect(html).not.toContain("Nothing is tracked by default");
     expect(html).not.toContain("<h1>Find public networks</h1>");
     expect(html).not.toContain("Listed networks");
     expect(html).not.toContain("An internet for physical places and objects.");
@@ -67,17 +52,17 @@ describe("landing messaging (Step 3)", () => {
     expect(html).not.toContain("One use · status plate");
   });
 
-  it("landing loads public networks portal script and styles", () => {
+  it("landing leaves the discovery portal on its own route", () => {
     const html = readFileSync(join(root, "site/index.html"), "utf8");
-    expect(html).toContain("public-networks-portal.css?v=12");
-    expect(html).toContain("public-networks-portal.mjs?v=15");
-    expect(html).toContain("landing-try-live-object.mjs?v=1");
+    expect(html).not.toContain("public-networks-portal.css");
+    expect(html).not.toContain("public-networks-portal.mjs");
+    expect(html).not.toContain("landing-try-live-object.mjs");
     expect(html).not.toContain("landing-showcase.mjs");
   });
 
-  it("landing title reflects human truth framing not infrastructure headline", () => {
+  it("landing title reflects the mission, not the discovery index", () => {
     const html = readFileSync(join(root, "site/index.html"), "utf8");
-    expect(html).toContain("humanity.llc · Check what's true right now");
+    expect(html).toContain("<title>Make the physical world interactive · Humanity</title>");
     expect(html).not.toContain("humanity.llc · Find public networks");
     expect(html).not.toContain('id="founder-note-title"');
   });
@@ -105,7 +90,7 @@ describe("public marketing clarity (AI step 5)", () => {
     const create = readFileSync(join(root, "site/create/index.html"), "utf8");
     const publicCopy = `${landing}\n${create}`;
 
-    expect(publicCopy).toContain("The sticker stays — the status changes.");
+    expect(landing).toContain("Bring your next experience to life with Humanity");
     expect(publicCopy).not.toMatch(/\bAI\b|artificial intelligence|AI profiles|we have AI/i);
   });
 

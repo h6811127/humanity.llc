@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 560" fill="none">
+  <defs>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#779482" opacity=".26"/></pattern>
+    <radialGradient id="ground" cx=".55" cy=".42" r=".72"><stop stop-color="#2b4136"/><stop offset="1" stop-color="#131c18"/></radialGradient>
+    <linearGradient id="front" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#638574"/><stop offset="1" stop-color="#344d41"/></linearGradient>
+    <linearGradient id="river" x2="1" y2="1"><stop stop-color="#93ba9d"/><stop offset="1" stop-color="#52776a"/></linearGradient>
+    <g id="contact"><circle r="22" fill="#b6e7a4" fill-opacity=".13" stroke="#b6e7a4" stroke-opacity=".45"/><circle r="11" fill="#18281e" stroke="#caf7b1" stroke-width="2"/><circle r="4" fill="#caf7b1"/></g>
+    <g id="tree"><path d="M0 5v-31" stroke="#9baa91" stroke-width="2"/><path d="m-13-17 13-26 14 26L0-8Z" fill="#789b79" stroke="#9ec198"/><path d="M0-42v33l14-8Z" fill="#4a7259"/></g>
+  </defs>
+  <rect width="720" height="560" fill="url(#ground)"/>
+  <rect x="22" y="22" width="676" height="516" fill="url(#dots)" stroke="#465d4e"/>
+  <g stroke="#78917e" opacity=".65"><path d="M22 43V22h21m634 0h21v21M22 517v21h21m634 0h21v-21"/><path d="M634 56h24m-12-12v24"/></g>
+  <g font-family="monospace" letter-spacing="2"><text x="46" y="59" fill="#dbeddc" font-size="14">FIELD NOTES / 01</text><text x="46" y="81" fill="#a1bdab" font-size="11">THE INTERACTIVE LAYER</text></g>
+  <path d="m62 315 345-154 251 107-334 229Z" fill="#111b16" stroke="#526f5d"/>
+  <path d="m62 300 345-154 251 107-334 228Z" fill="#2c4437" stroke="#688876"/>
+  <g stroke="#527361" opacity=".78"><path d="m119 326 347-155m-291 182 348-158m-296 184 354-157m-301 183 356-160M120 274l266 166M178 248l265 154M234 223l266 139M292 197l265 128M350 171l266 115"/></g>
+  <path d="m111 324 293-133 36 16-293 141Zm141 61 307-171 28 12-306 177Z" fill="#789484" fill-opacity=".32"/>
+  <path d="m87 312 56-24 71 34 94-45-58-26 76-38 69 28 69-38 49 20-110 63 65 31-71 44-89-45-101 53" stroke="url(#river)" stroke-width="2" opacity=".8"/>
+  <g stroke="#8eb09d" stroke-linejoin="round">
+    <path d="m135 306 97-46 64 29-96 51Z" fill="#182c22"/>
+    <path d="m145 247 78-39 64 28-79 42Z" fill="#a0bdab"/>
+    <path d="M145 247v55l63 29v-53Z" fill="#4b6d5d"/><path d="M208 278v53l79-42v-53Z" fill="url(#front)"/>
+    <path d="m160 252 34 16v15l-34-16Zm62 32 16-8v13l-16 8Zm45-25 11-6v13l-11 6Z" fill="#20372d"/>
+    <path d="m246 299 14-8v-22l-14 8Z" fill="#dcf1bb"/>
+    <path d="m315 254 55-27 47 19-55 29Z" fill="#8fa99a"/>
+    <path d="M315 254v35l47 20v-34Z" fill="#476455"/><path d="M362 275v34l55-29v-34Z" fill="#638372"/>
+    <path d="m326 263 22 10v10l-22-10Zm49 11 28-15v10l-28 15Z" fill="#2f4d3d"/>
+    <path d="m440 319 83-50 64 29-83 51Z" fill="#547b60"/><path d="m456 320 67-40 46 20-66 41Z" fill="#789376"/>
+    <path d="m464 322 61-37m-47 44 61-37m-46 45 61-38" stroke="#aec4a3" opacity=".55"/>
+    <path d="m469 331 14-8m42-18 14-8m5 23 12-7" stroke="#d4dfaf" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <use href="#tree" x="473" y="302"/><use href="#tree" x="531" y="280"/><use href="#tree" x="565" y="310"/><use href="#tree" x="502" y="345"/><use href="#tree" x="367" y="377"/><use href="#tree" x="114" y="312"/>
+  <path d="M253 297v24l88 43 60-35v-23l67-34 57 25" stroke="#c4f3ae" stroke-width="2.5" stroke-dasharray="6 7"/>
+  <path d="M396 328v-31l12-6v31Z" fill="#a6c29e" stroke="#d5edca"/>
+  <use href="#contact" x="253" y="297"/><use href="#contact" x="401" y="304"/><use href="#contact" x="525" y="297"/>
+  <g stroke="#a5c6ac" stroke-dasharray="3 4"><path d="M253 272v-92l-30-30H105"/><path d="M401 281v-94l32-40h102"/><path d="M549 309l34 35v50h48"/></g>
+  <g font-family="monospace" font-size="13" letter-spacing="1.2" fill="#dceadc">
+    <text x="105" y="137">01 / DOORWAY</text><text x="437" y="133">02 / MARKER</text><text x="463" y="418">03 / GATHERING PLACE</text>
+  </g>
+  <path d="M46 499h627" stroke="#516c5a"/><circle cx="54" cy="517" r="4" fill="#caf7b1"/>
+  <text x="68" y="521" fill="#bad3c0" font-family="monospace" font-size="11" letter-spacing="2">OBJECTS, PLACES &amp; PEOPLE</text>
+  <text x="672" y="521" text-anchor="end" fill="#bad3c0" font-family="monospace" font-size="11" letter-spacing="2">CONCEPT VIEW</text>
+</svg>

@@ -9,7 +9,7 @@
     <title>Make the physical world interactive · Humanity</title>
     <meta
       name="description"
-      content="Create, connect and operate interactive experiences across real-world objects, places and communities."
+      content="Humanity is building a general-purpose creator platform for interactive physical-world experiences. Explore what exists today."
     />
     <meta name="theme-color" content="#101211" />
     <meta name="color-scheme" content="dark" />
@@ -84,7 +84,7 @@
     <meta property="og:title" content="Make the physical world interactive · Humanity" />
     <meta
       property="og:description"
-      content="Create, connect and operate interactive experiences across real-world objects, places and communities."
+      content="Humanity is building a general-purpose creator platform for interactive physical-world experiences. Explore what exists today."
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://humanity.llc" />
@@ -109,10 +109,8 @@
         --hp-max-width:1200px;
       }
       /* Override shared device-shell .page max-width (430px) for homepage only */
-      .page{
-        max-width:var(--hp-max-width);
-        margin-left:auto;
-        margin-right:auto;
+      body.hp-home.has-shell-chrome .page{
+        max-width:none;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;
       }
       html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-size-adjust:100%;overflow-x:hidden}
       body{background:var(--hp-bg);color:var(--hp-text);font-family:var(--hp-font);font-size:17px;line-height:1.55;min-height:100vh;overflow-x:hidden;margin:0}
@@ -122,14 +120,15 @@
       .hp-skip{
         position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden
       }
-      @media (prefers-reduced-motion: reduce){
-        .hp-pulse{animation:none !important}
+      .hp-skip:focus{
+        position:fixed;left:16px;top:12px;width:auto;height:auto;z-index:100;
+        padding:10px 16px;background:var(--hp-text);color:var(--hp-bg);
       }
+      .hp-page a:focus-visible,.hp-nav a:focus-visible,.hp-footer a:focus-visible{outline:2px solid var(--hp-accent);outline-offset:4px}
       /* ---------- Hero ---------- */
       .hp-hero{
         position:relative;
-        padding:72px 0 80px;
-        max-width:var(--hp-max-width);
+        padding:72px var(--hp-gutter-desktop) 64px;
         margin:0 auto;
         overflow:visible;
       }
@@ -150,7 +149,7 @@
         font-size:60px;font-weight:800;line-height:1.02;letter-spacing:-0.04em;
         color:var(--hp-text);
       }
-      .hp-hero p{
+      .hp-hero .hp-hero-lead{
         margin:0 0 32px;
         font-size:20px;font-weight:400;line-height:1.6;
         color:var(--hp-text-muted);max-width:none;
@@ -171,14 +170,14 @@
         border:0.5px solid var(--hp-line);background:transparent;color:var(--hp-text);
       }
       .hp-btn-outline:active{background:var(--hp-surface-soft)}
-      /* Hero media — replaceable slot for future artwork (no blank gradient boxes, no placeholder text) */
+      .hp-btn{box-sizing:border-box;text-align:center}
+      .hp-btn:hover{filter:brightness(1.13)}
       .hp-hero-media{
-        position:relative;width:100%;height:340px;border-radius:var(--hp-radius);
-        border:0.5px solid var(--hp-line);
-        background:color-mix(in srgb, var(--hp-surface) 92%, transparent);
+        margin:0;min-width:0;
       }
-      .hp-hero-media--placeholder{
-        display:none;
+      .hp-hero-media img,.hp-game-visual img{
+        width:100%;height:auto;border:1px solid var(--hp-line);border-radius:var(--hp-radius);
+        box-sizing:border-box;
       }
       .hp-caption{
         margin-top:16px;font-size:12px;color:var(--hp-text-dim);
@@ -193,13 +192,6 @@
       .hp-badge--live{
         border-color:color-mix(in srgb, var(--hp-accent) 45%, transparent);
         background:color-mix(in srgb, var(--hp-accent) 12%, transparent);color:var(--hp-accent);
-      }
-      .hp-badge--upcoming{
-        border-color:color-mix(in srgb, var(--hp-accent) 45%, transparent);
-        background:color-mix(in srgb, var(--hp-accent) 12%, transparent);color:var(--hp-accent);
-      }
-      .hp-marker{
-        fill:var(--hp-accent);
       }
       /* ---------- Sections ---------- */
       .hp-section{
@@ -261,14 +253,14 @@
         font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;
       }
       .hp-tag--live{color:var(--hp-accent);border-color:color-mix(in srgb, var(--hp-accent) 35%, transparent)}
-      /* Game visual (real gameplay asset) */
-      .hp-game-visual{
-        width:100%;height:280px;background:var(--hp-surface);border-radius:var(--hp-radius);
-        border:0.5px solid var(--hp-line);overflow:hidden;display:flex;align-items:center;justify-content:center;
-      }
-      .hp-game-visual img{
-        width:100%;height:100%;object-fit:cover;display:block;
-      }
+      .hp-game-card{padding:clamp(18px,4vw,38px);background:var(--hp-surface);border:1px solid var(--hp-line);border-radius:var(--hp-radius);align-items:center}
+      .hp-game-meta{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 20px}
+      .hp-game-body h3{font-size:26px;margin:0 0 12px}
+      .hp-game-visual{margin:0;min-width:0}
+      .hp-game-body .hp-btn{margin-top:10px}
+      .hp-game-body .hp-game-rules{display:inline-block;margin-top:14px;color:var(--hp-accent);text-decoration:underline;text-underline-offset:4px}
+      .hp-foot-copy{max-width:1060px;margin-inline:auto;padding-inline:var(--hp-gutter-mobile)}
+      .hp-settings{margin-top:28px;padding-bottom:20px;font-size:14px;color:var(--hp-text-muted)}
       /* Build */
       .hp-build{
         border-radius:var(--hp-radius);border:0.5px solid var(--hp-line);
@@ -334,7 +326,7 @@
         margin-top:22px;font-size:14px;line-height:1.6;color:var(--hp-text-muted);max-width:260px;
       }
       .hp-foot-group{margin-bottom:20px}
-      .hp-foot-group label{
+      .hp-foot-group h2{
         display:block;margin:0 0 9px;font-size:11px;font-weight:700;letter-spacing:0.18em;
         text-transform:uppercase;color:var(--hp-text-dim);
       }
@@ -359,19 +351,24 @@
         border-bottom:0.5px solid var(--hp-line);
         backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
       }
+      #top-chrome .shell-chrome-primary-row{max-width:1060px;margin-inline:auto;gap:8px}
+      body:not(.device-hub-sheet-open) #top-chrome.top-chrome--edge-hidden:not(.top-chrome--hub-locked) .top-chrome-bar--minimal{opacity:1}
+      body:not(.device-hub-sheet-open) #top-chrome.top-chrome--edge-hidden:not(.top-chrome--hub-locked) .shell-status-cluster{position:relative;inset:auto}
       #top-chrome .shell-status-cluster{
         display:flex;align-items:center;gap:12px;
       }
+      body.device-hub-intro-visible #top-chrome .top-chrome-bar--minimal{padding-bottom:212px}
+      #top-chrome .device-hub-intro-coachmark:not([hidden]){z-index:3}
       #top-chrome .hp-nav-brand{
         display:inline-flex;align-items:center;gap:8px;
         font-family:var(--hp-font-display);font-size:18px;font-weight:700;letter-spacing:-0.03em;color:var(--hp-text);
-        margin:0 16px;
+         margin-right:auto;
       }
       #top-chrome .hp-nav-dot{
         width:8px;height:8px;border-radius:50%;background:var(--hp-accent);flex-shrink:0;
       }
       #top-chrome .hp-nav{
-        display:none;align-items:center;gap:24px;
+         display:flex;align-items:center;gap:clamp(8px,2.4vw,24px);
       }
       #top-chrome .hp-nav-link{
         font-size:14px;font-weight:600;color:var(--hp-text-muted);
@@ -387,7 +384,7 @@
         .hp-container,.hp-foot-wrap{padding:0 var(--hp-gutter-mobile)}
         .hp-hero{padding:56px var(--hp-gutter-mobile) 64px}
         .hp-hero h1{font-size:40px}
-        .hp-hero p{font-size:17px}
+         .hp-hero .hp-hero-lead{font-size:17px}
         .hp-actions{flex-direction:column;align-items:flex-start}
         .hp-btn{width:100%;justify-content:center}
         .hp-section{padding:48px 0}
@@ -401,9 +398,9 @@
         .hp-trust{grid-template-columns:1fr;gap:20px}
         .hp-trust-card{padding:24px}
         .hp-foot-wrap{grid-template-columns:1fr;gap:36px}
-        #top-chrome .top-chrome-bar--minimal{padding:8px var(--hp-gutter-mobile) 4px}
-        #top-chrome .hp-nav-brand{margin:0 12px}
-        .hp-game-visual{height:200px}
+         #top-chrome .top-chrome-bar--minimal{padding:8px 12px 4px}
+         #top-chrome .hp-nav-brand{font-size:16px;gap:5px}
+         #top-chrome .hp-nav-link{font-size:13px}
       }
       /* ---------- Responsive: tablet (480px-1024px) ---------- */
       @media (min-width:480px) and (max-width:1024px){
@@ -423,14 +420,13 @@
         .hp-trust{grid-template-columns:repeat(2,1fr);gap:24px}
         .hp-trust-card{padding:26px}
         .hp-foot-wrap{grid-template-columns:repeat(2,1fr);gap:40px}
-        .hp-game-visual{height:240px}
       }
       /* ---------- Responsive: desktop (1024px+) ---------- */
       @media (min-width:1025px){
         .hp-hero-wrap{
-          grid-template-columns:1fr;
-          gap:56px;
-          align-items:start;
+           grid-template-columns:0.95fr 1.05fr;
+           gap:40px;
+           align-items:center;
         }
         .hp-grid{
           grid-template-columns:1.15fr 0.85fr;
@@ -438,11 +434,11 @@
         }
         .hp-apps{grid-template-columns:repeat(3,1fr)}
         .hp-trust{grid-template-columns:repeat(4,1fr)}
-        .hp-foot-wrap{grid-template-columns:repeat(4,1fr)}
+         .hp-foot-wrap{grid-template-columns:1.5fr repeat(4,1fr);gap:28px}
       }
     </style>
   </head>
-  <body class="has-shell-chrome has-device-hub-search" data-boot="pending">
+  <body class="hp-home has-shell-chrome has-device-hub-search" data-boot="pending">
     <div class="page">
       <a class="hp-skip" href="#hp-content">Skip to content</a>
       <div class="top-chrome top-chrome--float top-chrome--edge-hidden" id="top-chrome">
@@ -663,24 +659,25 @@
         </div>
       </section>
 
-      <a class="hp-skip" href="#hp-content">Skip to content</a>
-
-      <!-- landing-copy-contract: corporate marketing homepage (contract v18) -->
+       <!-- landing-copy-contract: corporate marketing homepage (contract v18) -->
 
       <main class="hp-page" id="hp-content">
         <!-- Hero -->
-        <header class="hp-hero">
+         <header class="hp-hero hp-container">
           <div class="hp-hero-wrap">
             <div>
               <p class="hp-eyebrow">Humanity</p>
               <h1>Make the physical world interactive.</h1>
-              <p>Create, connect and operate interactive experiences across real-world objects, places and communities.</p>
+               <p class="hp-hero-lead">We're building a general-purpose creator platform to create, publish and discover interactive physical-world experiences.</p>
               <div class="hp-actions">
                 <a class="hp-btn hp-btn-primary" href="/discover/">Explore experiences</a>
                 <a class="hp-btn hp-btn-outline" href="/build/">Build with Humanity</a>
               </div>
             </div>
-            <div class="hp-hero-media hp-hero-media--placeholder" aria-hidden="true"></div>
+             <figure class="hp-hero-media">
+               <img src="/images/landing/physical-world.svg" width="720" height="560" alt="An illustrated streetscape connects a doorway, a public marker and a gathering place." fetchpriority="high" />
+               <figcaption class="hp-caption">One connected layer for objects, places and the people who use them. Concept illustration.</figcaption>
+             </figure>
           </div>
         </header>
 
@@ -698,7 +695,7 @@
               <div class="hp-body">
                 <h3>Open to look, update to change</h3>
                 <p>Anyone can scan a place and see its current status. The person who placed it updates from a phone or browser — the ink stays, the truth changes.</p>
-                <p>No app needed to take part. Nothing is tracked by default. Control stays with whoever put it there.</p>
+                 <p>No app needed to take part. Control stays with whoever put it there.</p>
               </div>
             </div>
           </div>
@@ -709,35 +706,26 @@
           <div class="hp-container">
             <div class="hp-section-head">
               <div>
-                <p class="hp-eyebrow">Humanity in action</p>
+                 <p class="hp-eyebrow">Flagship demonstration</p>
                 <h2 class="hp-section-title" id="hp-season-title">Wake the City</h2>
-                <p class="hp-section-lead">A digital-first city game in limited beta. Signal War — claim, defend and extend signal nodes across a city board. Node names and locations are schematic, not verified physical installations.</p>
-                <span class="hp-badge" id="hp-season-badge">Season availability — loading</span>
+                 <p class="hp-section-lead">Our first demonstration of a shared layer that changes as people participate. Cedar Rapids hosts this limited, digital-first beta.</p>
               </div>
             </div>
-            <div class="hp-game-card">
-              <div class="hp-game-meta">
-                <span class="hp-badge" id="hp-season-badge-meta"></span>
-                <span class="hp-badge">Free to play</span>
-                <span class="hp-badge">No account required</span>
-              </div>
-              <div class="hp-game-body">
-                <h3>Signal War</h3>
-                <p>Players claim, defend and extend signal nodes across a city board. Limited digital-first beta — node names and locations are schematic, not verified physical installations.</p>
-              </div>
-              <div class="hp-game-visual" aria-label="Wake the City gameplay board — Cedar Rapids Signal War">
-                <div class="hp-game-visual-wrap" style="position:relative;width:100%;height:100%;overflow:hidden;border-radius:inherit;">
-                  <img src="/dev/find-public-networks-qa/cedar-rapids-board-open.png" alt="Wake the City board showing Cedar Rapids Signal War gameplay — real place nodes on a district map" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;display:block;"/>
-                  <span class="hp-game-live-badge" style="position:absolute;top:16px;left:16px;z-index:2;display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:100px;background:color-mix(in srgb, var(--hp-accent) 15%, transparent);border:0.5px solid color-mix(in srgb, var(--hp-accent) 45%, transparent);color:var(--hp-accent);font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);box-shadow:0 4px 12px color-mix(in srgb, black 40%, transparent);">
-                    <span style="width:6px;height:6px;border-radius:50%;background:var(--hp-accent);display:inline-block;animation:hpPulse 2s ease-in-out infinite;"></span>
-                    Live game board
-                  </span>
-                </div>
-              </div>
-              <div class="hp-game-cta">
-                <a class="hp-btn hp-btn-outline" href="/play/cedar-rapids/">Open the game board &rarr;</a>
-                <p id="hp-season-note" style="margin-top:10px;font-size:12px;color:var(--hp-text-dim);">Configured game node names and coordinates are not verified physical locations.</p>
-              </div>
+             <div class="hp-game-card hp-grid">
+               <div class="hp-game-body hp-body">
+                 <div class="hp-game-meta">
+                   <span class="hp-badge" id="hp-season-badge" role="status">Season availability: check the board</span>
+                   <span class="hp-badge">Free to play</span>
+                 </div>
+                 <h3>Signal War</h3>
+                 <p>Claim, defend and extend signal nodes across a city board. See the board for current season rules and availability.</p>
+                  <div><a class="hp-btn hp-btn-primary" href="/play/cedar-rapids/map/">Open the game board &rarr;</a></div>
+                  <a class="hp-game-rules" href="/play/cedar-rapids/#rules-prove-title">What a scan proves</a>
+               </div>
+               <figure class="hp-game-visual">
+                 <img src="/images/landing/signal-war.svg" width="720" height="480" alt="Signal War illustration showing two competing networks of linked nodes across a divided board." loading="lazy" decoding="async" />
+                 <figcaption class="hp-caption">Illustrative board, not live game state. Configured game node names and coordinates are not verified physical locations.</figcaption>
+               </figure>
             </div>
           </div>
         </section>
@@ -756,8 +744,8 @@
               <div class="hp-app">
                 <span class="hp-app-icon hp-app-icon--live" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0"/><circle cx="12" cy="10" r="3"/></svg></span>
                 <h3>City games</h3>
-                <p>Persistent boards where people claim and defend nodes across real streets.</p>
-                <span class="hp-tag hp-tag--live">Live: Wake the City</span>
+                 <p>Shared boards where people claim and defend nodes as a season unfolds.</p>
+                 <span class="hp-tag hp-tag--live">Limited beta: Wake the City</span>
               </div>
               <div class="hp-app">
                 <span class="hp-app-icon hp-app-icon--path" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
@@ -796,7 +784,7 @@
               <p>Bring your next experience to life with Humanity.</p>
               <p>We invite organizations and independent creators to discuss commercial pilot deployments — city games, discovery trails, cultural experiences and persistent interactive environments.</p>
               <div class="hp-build-actions">
-                <a class="hp-btn hp-btn-primary" href="mailto:info@humanity.llc">Request a pilot conversation</a>
+                 <a class="hp-btn hp-btn-primary" href="/build/">Explore pilot deployments</a>
               </div>
             </div>
           </div>
@@ -816,7 +804,7 @@
               <div class="hp-trust-card">
                 <span class="hp-trust-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/></svg></span>
                 <h4>Open in your browser</h4>
-                <p>Take part without installing an app or creating an account.</p>
+                  <p>No account or app install needed to open a public object.</p>
               </div>
               <div class="hp-trust-card">
                 <span class="hp-trust-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>
@@ -831,12 +819,36 @@
               <div class="hp-trust-card">
                 <span class="hp-trust-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m4 4 16 16"/></svg></span>
                 <h4>Public on the object</h4>
-                <p>Status lives on the thing itself, readable by anyone — not inferred from who scanned it.</p>
+                  <p>Public status describes the object, not who scanned it. Not legal ID.</p>
               </div>
             </div>
           </div>
         </section>
-      </main>
+         <div class="hp-container hp-settings">
+               <section class="landing-device-settings" id="landing-device-settings" aria-label="Device settings">
+               <div class="landing-device-settings-group">
+                 <h2 class="landing-device-settings-group-label">Saved on this device</h2>
+                 <ul class="landing-device-settings-list">
+                    <li class="list-row list-action"><a href="/wallet/">Saved controls</a></li>
+                   <li class="list-row list-action"><button type="button" id="landing-manage-saved-qrs">Open current item</button></li>
+                   <li class="list-row list-action"><button type="button" id="landing-restore-access">Restore access</button></li>
+                 </ul>
+               </div>
+               <div class="landing-device-settings-group">
+                 <h2 class="landing-device-settings-group-label">App settings</h2>
+                 <ul class="landing-device-settings-list">
+                   <li class="list-row list-action"><button type="button" class="device-theme-toggle" data-device-theme-toggle id="device-theme-toggle" aria-pressed="false"><span class="list-content"><span class="list-title">Appearance</span><span class="list-sub"></span></span></button></li>
+                   <li class="list-row list-action"><button type="button" data-device-browser-notif-toggle aria-pressed="false"><span class="list-content"><span class="list-title">Alerts</span><span class="list-sub"></span></span></button></li>
+                   <li class="list-row list-action"><button type="button" id="device-auto-save-toggle"><span class="list-content"><span class="list-title">Auto-save</span><span class="list-sub"></span></span></button></li>
+                   <li class="list-row list-action"><button type="button" id="landing-focus-toggle"><span class="list-content"><span class="list-title">Simple mode</span><span class="list-sub">Hide extra help</span></span></button></li>
+                   <li class="list-row list-action"><button type="button" id="device-resolver-sync-toggle" aria-pressed="true"><span class="list-content"><span class="list-title">Share network checks</span><span class="list-sub"></span></span></button></li>
+                   <li class="list-row list-action"><button type="button" id="device-resolver-refresh-all-tabs">Refresh all tabs</button></li>
+                   <li class="list-row list-action"><button type="button" id="device-quiet-tab-rehydrate-toggle"><span class="list-content"><span class="list-title">Open last object in new tabs</span><span class="list-sub"></span></span></button></li>
+                 </ul>
+               </div>
+             </section>
+         </div>
+       </main>
 
       <footer class="hp-footer">
         <div class="hp-foot-wrap">
@@ -845,21 +857,22 @@
             <p class="hp-foot-lead">Connecting the physical and digital worlds through experiences on real places.</p>
           </div>
           <div class="hp-foot-group">
-            <label>Discover</label>
+             <h2>Discover</h2>
             <a href="/discover/">Places &amp; boards</a>
-            <a href="/play/cedar-rapids/">Wake the City</a>
+             <a href="/play/cedar-rapids/">Wake the City</a>
+             <a href="/play/season/">See all listed public networks</a>
           </div>
           <div class="hp-foot-group">
-            <label>Create</label>
-            <a href="/create/">Start with one object</a>
+             <h2>Create</h2>
+             <a href="/create/">Start with one live object</a>
             <a href="/wallet/">Saved controls</a>
           </div>
           <div class="hp-foot-group">
-            <label>Build</label>
+             <h2>Build</h2>
             <a href="/build/">Pilot deployments</a>
           </div>
           <div class="hp-foot-group">
-            <label>Platform</label>
+             <h2>Platform</h2>
             <a href="/shop/">Merchandise</a>
             <a href="/architecture.html">Architecture</a>
             <a href="/data-policy.html">Privacy</a>
@@ -886,49 +899,38 @@
       </div>
     </dialog>
 
-    <script>
-      /* Derive season availability from the authoritative season configuration.
-       * States: upcoming (window starts in the future), open (window live now),
-       * ended (window closed or status ended), inactive (status not active/ended),
-       * unavailable (fetch failed / no config). Mirrors resolveSeasonWindowPhase. */
-      (function(){
-        var badge = document.getElementById('hp-season-badge');
-        var metaBadge = document.getElementById('hp-season-badge-meta');
-        var note = document.getElementById('hp-season-note');
-        if (!badge) return;
-        function parseInstant(raw){ if (!raw || !String(raw).trim()) return null; var ms=Date.parse(String(raw).trim()); return Number.isFinite(ms)?ms:null; }
-        fetch('/data/city-game-cr-season-01.json', { cache: 'no-store' })
-          .then(function(res){ if (!res.ok) throw new Error('season config unavailable'); return res.json(); })
-          .then(function(season){
-            var now = new Date().getTime();
-            var starts = parseInstant(season.window && season.window.starts_at);
-            var ends = parseInstant(season.window && season.window.ends_at);
-            var status = String(season.status || '').toLowerCase();
-            if (status === 'ended' || (ends != null && now > ends)) {
-              badge.textContent = 'Season ended — ' + (season.city || 'Cedar Rapids');
-              badge.className = 'hp-badge hp-badge--ended';
-              if (metaBadge) { metaBadge.textContent = 'Past season'; metaBadge.className = 'hp-badge hp-badge--ended'; }
-            } else if (status === 'active' && starts != null && now < starts) {
-              var fmt = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', timeZone: 'America/Chicago' });
-              badge.textContent = 'Season opens ' + fmt.format(new Date(starts));
-              badge.className = 'hp-badge hp-badge--upcoming';
-              if (metaBadge) { metaBadge.textContent = 'Upcoming · ' + fmt.format(new Date(starts)); metaBadge.className = 'hp-badge hp-badge--upcoming'; }
-            } else if (status === 'active') {
-              badge.textContent = 'Season available — ' + (season.city || 'Cedar Rapids');
-              badge.className = 'hp-badge hp-badge--live';
-              if (metaBadge) { metaBadge.textContent = 'Live · ' + (season.city || 'Cedar Rapids'); metaBadge.className = 'hp-badge hp-badge--live'; }
-            } else {
-              badge.textContent = 'Season: ' + (season.status || 'unknown');
-              badge.className = 'hp-badge hp-badge--inactive';
-              if (metaBadge) { metaBadge.textContent = 'Season: ' + (season.status || 'unknown'); metaBadge.className = 'hp-badge hp-badge--inactive'; }
-            }
-          })
-          .catch(function(){
-            badge.textContent = 'Season availability — check the board';
-            badge.className = 'hp-badge hp-badge--unavailable';
-            if (metaBadge) { metaBadge.textContent = 'Season availability — check the board'; metaBadge.className = 'hp-badge hp-badge--unavailable'; }
-          });
-      })();
+     <script type="module">
+       import { formatSeasonWindowInstant, resolveSeasonWindowPhase } from '/js/city-game-season-banner-core.mjs';
+
+       const badge = document.getElementById('hp-season-badge');
+       fetch('/data/city-game-cr-season-01.json', { cache: 'no-store' })
+         .then((response) => {
+           if (!response.ok) throw new Error('Season config unavailable');
+           return response.json();
+         })
+         .then((season) => {
+           if (season?.status === 'ended') {
+             badge.textContent = 'Season ended';
+             return;
+           }
+           if (!season?.status) return;
+           if (season.status !== 'active') {
+             badge.textContent = 'Season not active';
+             return;
+           }
+           const { starts_at: start, ends_at: end } = season.window || {};
+           if (!formatSeasonWindowInstant(start) || !formatSeasonWindowInstant(end) ||
+               !Number.isFinite(Date.parse(start)) || !Number.isFinite(Date.parse(end)) ||
+               Date.parse(start) >= Date.parse(end)) return;
+           const phase = resolveSeasonWindowPhase(new Date(), season);
+           if (phase === 'after') badge.textContent = 'Season ended';
+           if (phase === 'before') badge.textContent = `Season opens ${formatSeasonWindowInstant(start)} CT`;
+           if (phase === 'open') {
+             badge.textContent = 'Season available';
+             badge.classList.add('hp-badge--live');
+           }
+         })
+         .catch(() => { /* Keep the usable, server-rendered board fallback. */ });
     </script>
     <script src="/js/landing-focus.mjs?v=5" type="module"></script>
     <script src="/js/device-status-bootstrap.mjs?v=94" type="module"></script>

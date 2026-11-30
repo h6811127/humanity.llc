@@ -11,12 +11,11 @@ describe("Book of Weird Practices (Tier 1 landing branch)", () => {
   const landing = readFileSync(landingPath, "utf8");
   const practices = readFileSync(practicesPath, "utf8");
 
-  it("ships muted landing micro-link sibling to Public Docket", () => {
-    expect(landing).toContain('id="landing-weird-practices"');
-    expect(landing).toContain('href="/practices/"');
-    expect(landing).toContain("Book of Weird Practices · for people with bodies");
-    expect(landing).toContain('id="landing-public-docket"');
-    expect(landing).toContain('class="landing-branch-micros"');
+  it("preserves the practices route without promoting branch micro-links on landing", () => {
+    expect(existsSync(practicesPath)).toBe(true);
+    expect(landing).not.toContain('id="landing-weird-practices"');
+    expect(landing).not.toContain('id="landing-public-docket"');
+    expect(landing).not.toContain('class="landing-branch-micros"');
     expect(landing).not.toMatch(/doctrine/i);
   });
 

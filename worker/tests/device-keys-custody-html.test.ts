@@ -79,12 +79,12 @@ describe("device-keys-custody-html", () => {
     expect(html).toContain("Restore control");
   });
 
-  it("landing uses ownership trust chip not keys in browser", () => {
+  it("landing presents saved controls and qualified privacy copy, not custody jargon", () => {
     const html = readFileSync(join(root, "site/index.html"), "utf8");
-    expect(html).toContain("Community-run boards");
+    expect(html).toContain("You stay in control");
     expect(html).toContain("No account");
     expect(html).not.toContain("Keys in your browser");
-    expect(html).toContain("How saved controls work");
+    expect(html).toContain('href="/wallet/"');
     expect(html).toContain("Saved controls");
     expect(html).not.toContain("Revoke &amp; manage");
   });
