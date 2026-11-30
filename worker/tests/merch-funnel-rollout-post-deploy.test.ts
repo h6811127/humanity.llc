@@ -26,22 +26,11 @@ describe("merch-funnel-rollout-post-deploy", () => {
     );
   });
 
-  it("deploy workflows run post-deploy verify after deploy", () => {
-    const pages = readFileSync(
-      join(repoRoot, ".github/workflows/deploy-pages.yml"),
+  it("requires merch verification after each ordered promotion", () => {
+    const runbook = readFileSync(
+      join(repoRoot, "docs/PRODUCTION_RELEASE_RUNBOOK.md"),
       "utf8"
     );
-    const worker = readFileSync(
-      join(repoRoot, ".github/workflows/deploy-worker.yml"),
-      "utf8"
-    );
-    expect(pages).toContain("merch-funnel:rollout:post-deploy -- --pages");
-    expect(worker).toContain("merch-funnel:rollout:post-deploy -- --worker");
-    expect(pages.indexOf("pages:deploy")).toBeLessThan(
-      pages.indexOf("merch-funnel:rollout:post-deploy")
-    );
-    expect(worker.indexOf("worker:deploy")).toBeLessThan(
-      worker.indexOf("merch-funnel:rollout:post-deploy")
-    );
+    expect(runbook).toMatch(/wrangler versions deploy[\s\S]*merch-funnel:rollout:post-deploy -- --worker[\s\S]*wrangler pages deploy[\s\S]*merch-funnel:rollout:post-deploy -- --pages/);
   });
 });

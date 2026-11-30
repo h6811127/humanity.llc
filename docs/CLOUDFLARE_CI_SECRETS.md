@@ -3,18 +3,13 @@
 **Status:** Canonical — ops reference for GitHub Actions deploy workflows  
 **Audience:** Repository admins, release engineering
 
-Deploy workflows require a valid **`CLOUDFLARE_API_TOKEN`** in GitHub repository secrets. Vitest failures (Class A) are fixed in code; auth failures (Class B) require token rotation in Cloudflare.
+Production promotion is operator-owned. Follow [`PRODUCTION_RELEASE_RUNBOOK.md`](PRODUCTION_RELEASE_RUNBOOK.md); release preflight and regression workflows do not receive production deployment credentials. Auth failures must be resolved before the coordinated release window.
 
 ---
 
-## Workflows that use the token
+## Operator Token
 
-| Workflow | Steps needing token |
-|----------|---------------------|
-| **Deploy Pages** | `npm run pages:deploy` |
-| **Deploy Worker** | `npm run worker:migrate:remote` · `npm run worker:deploy` |
-
-**Test site** and **Regression nightly** do not deploy — no Cloudflare token required.
+Supply `CLOUDFLARE_API_TOKEN` from the operator secret manager only for approved Cloudflare operations. Do not restore independent Worker and Pages deploy workflows or use the legacy package deploy aliases to bypass audited artifacts.
 
 ---
 
@@ -38,12 +33,7 @@ Error `Authentication failed (status: 400) [code: 9106]` means the token value i
 
 ## Verification
 
-After updating the secret in GitHub → Settings → Secrets → Actions:
-
-1. Re-run **Deploy Pages** (push a `site/**` change or use workflow_dispatch).
-2. Re-run **Deploy Worker** after Vitest is green on `main`.
-
-Local deploy still requires `CLOUDFLARE_API_TOKEN` in the environment — not needed for `npm run worker:test` or `npm run pages:dev`.
+Verify account scope and access through the authorized release preflight and runbook steps. Never deploy production solely to test a token. Local tests and previews do not require production credentials.
 
 ---
 
@@ -69,7 +59,7 @@ The Pages preview host serves the same static deploy and is not subject to the s
    - **Expression:** `(http.request.headers["x-hc-deploy-verify"][0] eq "<your-secret>")`
    - **Action:** Skip all remaining custom rules (or Skip → Bot Fight Mode / Super Bot Fight Mode as needed)
 
-3. Re-run **Deploy Pages** — verify should hit `humanity.llc` without fallback warning.
+3. Re-run the authorized production smoke from the runbook, without redeploying; verification should hit `humanity.llc` without fallback warning.
 
 ---
 
