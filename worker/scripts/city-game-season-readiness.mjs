@@ -65,28 +65,9 @@ function validateAutonomousSpine(season, nodeIds, issues, warnings) {
     }
   }
 
-  const codes = season.contribute_codes ?? {};
-  if (!codes || typeof codes !== "object") {
-    issues.push("contribute_codes required for autonomous contribute nodes.");
-    return;
-  }
+  // contribute_codes now sourced from CITY_GAME_SITE_CODES secret, not public JSON
 
-  for (const nodeId of contributableNodeIds(season)) {
-    if (!nodeIds.has(nodeId)) {
-      issues.push(`${nodeId}: listed in automation but missing from nodes[].`);
-      continue;
-    }
-    const entry = /** @type {{ code?: string; epoch?: string }} | undefined */ (codes[nodeId]);
-    if (!entry?.code?.trim()) {
-      issues.push(`${nodeId}: missing contribute_codes.code.`);
-      continue;
-    }
-    if (entry.epoch && entry.epoch !== season.season_id) {
-      warnings.push(`${nodeId}: contribute_codes.epoch differs from season_id.`);
-    }
-  }
 }
-
 /**
  * @param {unknown} season
  * @param {{ requireLaunch?: boolean }} [opts]

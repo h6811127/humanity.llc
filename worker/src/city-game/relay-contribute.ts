@@ -17,6 +17,12 @@ import {
 
 export const RELAY_CONTRIBUTE_MAX_RETRIES = 24;
 
+/** SW-08 — cooldown after any successful capture/reinforce (minutes). */
+export const RELAY_CAPTURE_COOLDOWN_MINUTES = 30;
+
+/** SW-09 — absolute maximum hold duration per ownership epoch (hours). */
+export const MAX_HOLD_HOURS = 72;
+
 export type RelayContributeAction = "capture" | "reinforce";
 
 export type RelayContributeResult = {
@@ -24,13 +30,16 @@ export type RelayContributeResult = {
   heldUntil: string | null;
   actionApplied: RelayContributeAction;
   overharvestTriggered: boolean;
+  cooldownUntil: string | null;
+  holdEpochStart: string | null;
+  idempotent?: boolean;
 };
 
 function parseDocument(json: string): Record<string, unknown> {
   return JSON.parse(json) as Record<string, unknown>;
 }
 
-function readHeldFaction(meta: GameMeta): GameFactionHold {
+export function readHeldFaction(meta: GameMeta): GameFactionHold {
   const raw = meta.held_by_faction;
   if (!raw || raw === "neutral") return "neutral";
   return isGameFaction(raw) ? raw : "neutral";
@@ -140,10 +149,22 @@ export function applyRelayCaptureLocally(
     nodeId?: string | null;
     season?: CrSeasonConfig;
   }
-): { doc: Record<string, unknown>; meta: GameMeta; overharvestTriggered: boolean } {
+): { doc: Record<string, unknown>; meta: GameMeta; overharvestTriggered: boolean; cooldownUntil: string | null; holdEpochStart: string | null; idempotent?: boolean } {
   const decayed = applyRelayDecayIfExpired(doc, input.now);
   doc = decayed.doc;
   let meta = decayed.meta;
+
+  const cooldownUntil = meta.cooldown_until ? Date.parse(meta.cooldown_until) : NaN;
+  const cooldownActive = Number.isFinite(cooldownUntil) && cooldownUntil > input.now.getTime();
+
+  if (cooldownActive) {
+    const currentHold = readHeldFaction(meta);
+    const isSameFactionReplay = input.action === "capture" && currentHold === input.faction;
+    const isSameFactionReinforce = input.action === "reinforce" && currentHold === input.faction;
+    if (!isSameFactionReplay && !isSameFactionReinforce) {
+      throw new Error("RELAY_COOLDOWN");
+    }
+  }
 
   if (meta.compromised) {
     throw new Error("RELAY_COMPROMISED");
@@ -163,11 +184,26 @@ export function applyRelayCaptureLocally(
     }
   }
 
+  if (input.action === "capture" && currentHold === input.faction) {
+    // Idempotent replay: same faction already holds this relay.
+    // Return without extending held_until, incrementing overharvest_count,
+    // or modifying any persisted state. Signals caller to skip the DB write.
+    return { doc, meta, overharvestTriggered: false, idempotent: true, cooldownUntil: meta.cooldown_until, holdEpochStart: meta.hold_epoch_start };
+  }
+
+  const nowMs = input.now.getTime();
+  const maxHoldUntil = meta.hold_epoch_start
+    ? new Date(Date.parse(meta.hold_epoch_start) + MAX_HOLD_HOURS * 60 * 60 * 1000).toISOString()
+    : new Date(nowMs + MAX_HOLD_HOURS * 60 * 60 * 1000).toISOString();
+
+  const cooldownUntilIso = new Date(nowMs + RELAY_CAPTURE_COOLDOWN_MINUTES * 60 * 1000).toISOString();
+
   if (input.action === "reinforce") {
     if (currentHold !== input.faction) {
       throw new Error("REINFORCE_FACTION_MISMATCH");
     }
-    const heldUntil = heldUntilFromNow(input.now, input.decayHours);
+    const rawHeldUntil = heldUntilFromNow(input.now, input.decayHours);
+    const heldUntil = new Date(rawHeldUntil) > new Date(maxHoldUntil) ? maxHoldUntil : rawHeldUntil;
     const pointsPerHour = resolvePointsPerHour(
       meta,
       input.nodeId ?? null,
@@ -177,6 +213,7 @@ export function applyRelayCaptureLocally(
       ...meta,
       held_by_faction: input.faction,
       held_until: heldUntil,
+      cooldown_until: cooldownUntilIso,
       points_per_hour: meta.points_per_hour ?? pointsPerHour,
     };
     const streams = updateTerritoryStreams(doc, input.faction, heldUntil);
@@ -189,9 +226,14 @@ export function applyRelayCaptureLocally(
       },
       meta,
       overharvestTriggered: false,
+      cooldownUntil: cooldownUntilIso,
+      holdEpochStart: meta.hold_epoch_start ?? null,
     };
   }
 
+  // Same-faction idempotent replay already returned above.
+  // Any capture reaching here is a new ownership epoch — reset hold_epoch_start.
+  const holdEpochStart = input.now.toISOString();
   const heldUntil = heldUntilFromNow(input.now, input.decayHours);
   const pointsPerHour = resolvePointsPerHour(
     meta,
@@ -205,7 +247,12 @@ export function applyRelayCaptureLocally(
     points_per_hour: pointsPerHour,
   });
   meta = overharvest.meta;
-  const streams = updateTerritoryStreams(doc, input.faction, heldUntil);
+  meta = {
+    ...meta,
+    hold_epoch_start: holdEpochStart,
+    cooldown_until: cooldownUntilIso,
+  };
+  const streams = updateTerritoryStreams(doc, input.faction, meta.held_until);
   return {
     doc: {
       ...doc,
@@ -215,6 +262,8 @@ export function applyRelayCaptureLocally(
     },
     meta,
     overharvestTriggered: overharvest.triggered,
+    cooldownUntil: cooldownUntilIso,
+    holdEpochStart: holdEpochStart,
   };
 }
 
@@ -258,6 +307,18 @@ export async function applyRelayContributeWithRetry(
       throw new Error("RELAY_CONTRIBUTE_FAILED");
     }
 
+    if (applied.idempotent) {
+      return {
+        heldByFaction: readHeldFaction(applied.meta),
+        heldUntil: applied.meta.held_until,
+        actionApplied: input.action,
+        overharvestTriggered: applied.overharvestTriggered,
+        cooldownUntil: applied.cooldownUntil,
+        holdEpochStart: applied.holdEpochStart,
+        idempotent: true,
+      };
+    }
+
     const updatedAt = new Date().toISOString();
     const publicState =
       typeof applied.doc.public_state === "string"
@@ -287,6 +348,9 @@ export async function applyRelayContributeWithRetry(
       heldUntil: applied.meta.held_until,
       actionApplied: input.action,
       overharvestTriggered: applied.overharvestTriggered,
+      cooldownUntil: applied.cooldownUntil,
+      holdEpochStart: applied.holdEpochStart,
+      idempotent: applied.idempotent,
     };
   }
 

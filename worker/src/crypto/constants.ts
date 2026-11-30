@@ -23,6 +23,7 @@ export const PAYLOAD_TYPES = {
   RELAY_OFFER_OWNER_QUERY: "relay_offer_owner_query",
   DELEGATED_CAPABILITY: "delegated_capability",
   RELATIONSHIP_EDGE: "relationship_edge",
+  PLAYER_CREDENTIAL: "player_credential",
 } as const;
 
 export type PayloadType = (typeof PAYLOAD_TYPES)[keyof typeof PAYLOAD_TYPES];

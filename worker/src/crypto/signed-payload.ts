@@ -87,6 +87,11 @@ export const PAYLOAD_FIELD_RULES: Record<PayloadType, PayloadFieldRules> = {
     timestampFields: ["created_at"],
     uniqueIdFields: ["edge_id"],
   },
+  [PAYLOAD_TYPES.PLAYER_CREDENTIAL]: {
+    subjectProfileField: "credential_id",
+    timestampFields: ["created_at"],
+    uniqueIdFields: ["credential_id", "nonce"],
+  },
 };
 
 export function isPayloadType(value: string): value is PayloadType {

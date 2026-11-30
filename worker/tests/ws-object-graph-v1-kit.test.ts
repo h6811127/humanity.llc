@@ -198,6 +198,13 @@ async function signedCrUnlockEdge(): Promise<RelationshipEdgeDocument> {
   )) as RelationshipEdgeDocument;
 }
 
+const PRODUCT_V1_COPY_NOTE = "PRODUCT-V1 copy — expand Live object details for graph block.";
+
+/** Replace any production site code placeholder in dev fixtures with a dummy code. */
+function sanitizePlaceholderCodes(html: string): string {
+  return html.replace(/CR-[A-Z]+-[A-Z0-9]+/g, "CR-DUMMY-WITNS");
+}
+
 /** Expand graph block for PRODUCT-V1 screenshot captures (no live-check animation). */
 function productScreenshotHtml(fullHtml: string, theme?: "dark"): string {
   let html = fullHtml
@@ -446,8 +453,9 @@ describe("ws-object-graph-v1-kit", () => {
     );
 
     for (const fixture of fixtures) {
-      writeFileSync(join(outDir, `${fixture.name}.html`), fixture.html);
-      const productHtml = productScreenshotHtml(fixture.html);
+      const safeHtml = sanitizePlaceholderCodes(fixture.html);
+      writeFileSync(join(outDir, `${fixture.name}.html`), safeHtml);
+      const productHtml = sanitizePlaceholderCodes(productScreenshotHtml(fixture.html));
       writeFileSync(join(outDir, `${fixture.name}-product.html`), productHtml);
       if (fixture.name === "cabinet-pending") {
         writeFileSync(

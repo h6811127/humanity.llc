@@ -29,9 +29,13 @@ import {
   renderDiscoveryMapCrosslinkStrip,
   renderDiscoveryPinBookmarkLink,
 } from "./discovery-map-crosslink-core.mjs";
+import {
+  buildLeafletMapContainerHtml,
+  buildUnassignedNodeListHtml,
+} from "./city-game-geo-map-core.mjs";
 
 /** Default row hint before snapshot chips replace the live cell. */
-export const MAP_ROW_SCAN_HINT = "Scan sticker";
+export const MAP_ROW_SCAN_HINT = "View digital scan";
 
 /** @deprecated Role hunt verbs — kept for reference; primary row CTA is always scan-focused. */
 export const ROW_ROLE_CTA = {
@@ -113,8 +117,8 @@ const DEFAULT_MAP_COPY = {
   progress_suffix: "shared clues found",
   code_hint: "Each sticker can show a different live status or action when you scan.",
   row_scan_hint: MAP_ROW_SCAN_HINT,
-  row_scan_cta: "Scan sticker",
-  row_scan_cta_live: "Scan sticker",
+  row_scan_cta: "View digital scan",
+  row_scan_cta_live: "View digital scan",
   spotlight_scan_hint: "Find the River Lantern",
   spotlight_kicker: "Help wake the city.",
   spotlight_lead: "Find the River Lantern and add one signal.",
@@ -862,11 +866,10 @@ export function buildMapWakeLoopHtml(season, copy) {
 }
 
 /**
- * @param {Record<string, unknown>} season
- * @param {ReturnType<typeof resolveMapCopy>} copy
- */
-/**
  * Full-width district sketch — primary board surface (map-first layout).
+ * Replaces the district sketch SVG with a real Leaflet map.
+ * Nodes with verified/provisional geo appear as markers; unassigned nodes
+ * are listed below the map, not plotted.
  * @param {Record<string, unknown>} season
  * @param {ReturnType<typeof resolveMapCopy>} copy
  * @param {ReturnType<typeof resolveBoardContextView> | null} [contextView]
@@ -877,16 +880,14 @@ export function buildMapSketchHeroHtml(season, copy, contextView = null) {
     resolveNetworkLens(season).contest_layer && seasonMapVisibility(season) !== "public"
       ? " city-game-map-sketch-hero--contest"
       : "";
+  const unassignedHtml = buildUnassignedNodeListHtml(season);
   return `<section class="city-game-map-sketch-hero${contestClass}" id="city-game-map-sketch-hero" aria-label="Network map">
   ${contest}
-  <figure class="city-game-map-mobile-sketch city-game-map-sketch-hero-figure">
-    ${buildMapSchematicSvg(
-      season,
-      { hidePinLabels: false, hideZoneLabels: true, mobileSketch: true, networkLens: true },
-      contextView
-    )}
+  <div class="city-game-map-mobile-sketch city-game-map-sketch-hero-figure">
+    ${buildLeafletMapContainerHtml()}
+    ${unassignedHtml}
     <figcaption class="city-game-map-figcaption">${escapeMapHtml(copy.sketch_caption || copy.diagram_note)}</figcaption>
-  </figure>
+  </div>
 </section>`;
 }
 
@@ -906,7 +907,7 @@ export function buildMapContestOverlayHtml(season, copy) {
 
 export function buildMapLiveStateHtml(season, copy) {
   const launchCopy = resolveLaunchCopy(season);
-  return `<section class="city-game-map-live-state city-game-map-live-state--compact" id="city-game-map-live-state" aria-labelledby="city-game-map-live-state-title">
+  return `<section class="city-game-map-live-state city-game-map-live-state--compact city-game-map-section--hidden" id="city-game-map-live-state" aria-labelledby="city-game-map-live-state-title">
   ${buildMapFirstPaintHtml(season, launchCopy)}
   <article class="hc-emphasis-card hc-emphasis-card--info city-game-map-plate city-game-map-live-state-plate">
     <div class="hc-emphasis-card__main">
@@ -1027,7 +1028,7 @@ export function buildMapRoutesStripHtml(season, copy) {
   if (!edges.length) return "";
   const drawerSummary = resolveNetworkLensCopy(season).drawer_summary;
   const moreLabel = copy.routes_strip_more_label?.trim() || drawerSummary;
-  return `<section class="city-game-map-routes-strip" id="city-game-map-routes-strip" aria-labelledby="city-game-map-routes-strip-title">
+  return `<section class="city-game-map-routes-strip city-game-map-section--hidden" id="city-game-map-routes-strip" aria-labelledby="city-game-map-routes-strip-title">
   <h2 class="group-label city-game-map-routes-strip-title" id="city-game-map-routes-strip-title">${escapeMapHtml(copy.routes_strip_title)}</h2>
   <p class="group-intro short city-game-map-routes-strip-intro">${escapeMapHtml(copy.routes_strip_intro)}</p>
   <ul class="city-game-map-route-list city-game-map-route-list--interactive">${buildMapRouteListHtml(season, copy, { edges, interactive: true })}</ul>
@@ -1284,7 +1285,7 @@ export function buildMapPlacesSectionHtml(season, copy, launchCopy, contextView 
     contextView?.pin_region,
     escapeMapHtml
   );
-  return `<section class="city-game-map-places-list" id="city-game-map-places" aria-labelledby="city-game-map-list-title">
+  return `<section class="city-game-map-places-list city-game-map-section--hidden" id="city-game-map-places" aria-labelledby="city-game-map-list-title">
   <div class="city-game-map-list-panel">
     <h2 class="city-game-map-list-title" id="city-game-map-list-title">${escapeMapHtml(copy.section_places_title)}</h2>
     ${discoveryCrosslinks}
@@ -1650,7 +1651,7 @@ export function buildMapAdvancedDrawerBodyHtml(season, copy, contextView = null)
       <summary class="city-game-map-sketch-summary">${escapeMapHtml(sketchSummary)}</summary>
       <div class="city-game-map-sketch-block">
         <figure class="city-game-map-figure">
-          ${buildMapSchematicSvg(season, { hidePinLabels: dense }, contextView)}
+          ${buildMapSchematicSvg(season, { hidePinLabels: dense, networkLens: true }, contextView)}
           <figcaption class="city-game-map-figcaption">${escapeMapHtml(copy.diagram_note)}</figcaption>
         </figure>
       </div>

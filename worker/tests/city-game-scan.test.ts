@@ -25,8 +25,8 @@ import { CITY_GAME_SEASON_ROOT_PROFILE } from "./city-game-fixture-profile";
 const PROFILE = CITY_GAME_SEASON_ROOT_PROFILE;
 const QR = "qr_7Xk9mP2nQ4rT6vW8";
 const OBJECT_ID = "obj_cr_node_01_newbo";
-/** Within bundled CR season window (2026-06-06 18:00 → 2026-06-08 22:00 America/Chicago). */
-const SEASON_OPEN_NOW = new Date("2026-06-07T00:00:00-05:00");
+/** Within bundled CR season window (2026-12-01 18:00 → 2026-12-31 23:59 America/Chicago). */
+const SEASON_OPEN_NOW = new Date("2026-12-15T12:00:00-06:00");
 
 function childDocument(overrides: Record<string, unknown> = {}) {
   return JSON.stringify({
@@ -149,18 +149,13 @@ describe("city game scan view", () => {
     const html = await renderScanPage(vm, "https://humanity.llc");
     expect(html).toContain("NewBo relay arch");
     expect(html).toContain("Controller");
-    expect(html).toContain("Red team");
+    expect(html).toContain("Unclaimed");
     expect(html).toContain(GAME_NODE_SCAN_FOOT);
     expect(html).toContain(GAME_NODE_SCAN_PRIVACY_NOTE);
-    expect(html).toContain("scan-game-onboarding");
-    expect(html).toContain("Wake the city · Signal War");
-    expect(html).toContain("Open board");
+    expect(html).toContain("relay-game-primary");
+    expect(html).toContain("Open city map");
     expect(html).toContain('href="/play/cedar-rapids/map/?node=node_01"');
-    expect(html).toContain("What a scan proves");
-    expect(html).toContain("#rules-prove-title");
-    expect(html).toContain('href="/play/cedar-rapids/#rules-prove-title"');
     expect(html).toContain("No account. No GPS. No visit log.");
-    expect(html).toContain("scan-game-privacy-tagline");
     expect(html).toContain("scan-game-privacy-note");
     expect(html).toContain("scan-game-trust-details");
     expect(html).toContain("Check at scan time");
@@ -351,11 +346,11 @@ describe("city game scan view", () => {
               { id: "relay", class: "route", label: "Collective", value: "4 / 20" },
               { id: "care", class: "care", label: "Trail", value: "Open" },
             ],
-            game_meta: {
-              visible_until: "2026-06-14T22:00:00-05:00",
-              collective_progress: 4,
-              collective_target: 20,
-            },
+                game_meta: {
+                    visible_until: "2026-12-20T22:00:00-06:00",
+                    collective_progress: 4,
+                    collective_target: 20,
+                },
           }),
         }),
         revocationDisplay: null,
@@ -373,16 +368,18 @@ describe("city game scan view", () => {
     expect(html).toContain("Contribute to quorum");
     expect(html).toContain("First scan here?");
     expect(html).toContain("not your personal score");
-    expect(html).toContain("scan-game-contribute.mjs?v=3");
-    expect(html).toContain('placeholder="CR-LANTERN-7K"');
+    expect(html).toContain("scan-game-contribute.mjs?v=4");
+    expect(html).toContain('placeholder="From backing card"');
   });
 
-  it("uses season site-code placeholders per contribute node", async () => {
-    expect(gameNodeContributeSiteCodePlaceholder("node_04")).toBe("CR-LANTERN-7K");
-    expect(gameNodeContributeSiteCodePlaceholder("node_09")).toBe("CR-MURAL-2F");
-    expect(gameNodeContributeSiteCodePlaceholder("node_11")).toBe("CR-MARK-9P");
-    expect(gameNodeContributeSiteCodePlaceholder("node_01")).toBe("CR-RELAY-1N");
-    expect(gameNodeContributeSiteCodePlaceholder("node_10")).toBe("CR-WITNS-4P");
+  it("uses generic site-code placeholder for all contribute nodes", async () => {
+    // Codes are private (CITY_GAME_SITE_CODES / worker/data), not in public season JSON.
+    expect(gameNodeContributeSiteCodePlaceholder("node_04")).toBe("");
+    expect(gameNodeContributeSiteCodePlaceholder("node_09")).toBe("");
+    expect(gameNodeContributeSiteCodePlaceholder("node_11")).toBe("");
+    expect(gameNodeContributeSiteCodePlaceholder("node_01")).toBe("");
+    expect(gameNodeContributeSiteCodePlaceholder("node_10")).toBe("");
+    expect(gameNodeContributeSiteCodePlaceholder(null)).toBe("");
 
     const markerObject = "obj_cr_node_11_marker";
     const vm = buildScanViewModel(
@@ -421,10 +418,9 @@ describe("city game scan view", () => {
     );
 
     expect(vm.gameNode?.contributeMode).toBe("fragment");
-    expect(vm.gameNode?.contributeSiteCodePlaceholder).toBe("CR-MARK-9P");
+    expect(vm.gameNode?.contributeSiteCodePlaceholder).toBeNull();
     const html = await renderScanPage(vm, "https://humanity.llc");
-    expect(html).toContain('placeholder="CR-MARK-9P"');
-    expect(html).not.toContain('placeholder="CR-MURAL-2F"');
+    expect(html).toContain('placeholder="From backing card"');
     expect(html).toContain("Greene Square fragment");
   });
 
@@ -601,8 +597,8 @@ describe("city game scan view", () => {
     expect(htmlOpen).toContain("Claim sunset pass");
     expect(htmlOpen).toContain('data-game-contribute-mode="scarcity"');
     expect(htmlOpen).toContain('data-season-id="cr_season_01_wake"');
-    expect(htmlOpen).toContain('placeholder="CR-WITNS-4P"');
-    expect(htmlOpen).toContain("scan-game-contribute.mjs?v=3");
+    expect(htmlOpen).toContain('placeholder="From backing card"');
+    expect(htmlOpen).toContain("scan-game-contribute.mjs?v=4");
 
     const vmClosed = buildScanViewModel(
       PROFILE,
@@ -663,7 +659,7 @@ describe("city game scan view", () => {
       headers: { Host: "127.0.0.1:8787" },
     });
     const html = await renderScanPage(vm, "https://humanity.llc", undefined, localRequest);
-    expect(html).toContain("http://127.0.0.1:8788/js/scan-game-contribute.mjs?v=3");
+    expect(html).toContain("http://127.0.0.1:8788/js/scan-game-contribute.mjs?v=4");
     expect(html).not.toContain("https://humanity.llc/js/scan-game-contribute.mjs");
   });
 
@@ -700,7 +696,7 @@ describe("city game scan view", () => {
       SCAN_PAGES_JS_ORIGIN: "http://127.0.0.1:8788",
       SCAN_RESOLVER_ORIGIN: "http://127.0.0.1:8787",
     });
-    expect(html).toContain("http://127.0.0.1:8788/js/scan-game-contribute.mjs?v=3");
+    expect(html).toContain("http://127.0.0.1:8788/js/scan-game-contribute.mjs?v=4");
     expect(html).toContain('href="http://127.0.0.1:8787/');
     expect(html).not.toContain("https://humanity.llc/js/scan-game-contribute.mjs");
   });
@@ -829,8 +825,243 @@ describe("game scan onboarding", () => {
       },
     };
     const status = seasonWindowOnboardingStatus("before", season);
-    expect(status).toContain("Season opens");
-    expect(status).toContain("Scans work now");
-    expect(status).toContain("Plan your route on the city board");
+      expect(status).toContain("Season opens");
+      expect(status).toContain("Scans work now");
+      expect(status).toContain("Plan your route on the city board");
+    });
   });
-});
+
+  describe("simplified game scan presentation (three questions)", () => {
+    it("renders Where am I content with location, role, and relay ownership", async () => {
+      // node_05 is in relay_capture_nodes — held by red faction → reinforce mode
+      const relayObject = "obj_cr_node_05_bridge";
+      const vm = buildScanViewModel(
+        PROFILE,
+        QR,
+        {
+          card: cardRow(),
+          qr: { ...qrRow(), object_id: relayObject },
+          verification: summary(),
+          childObject: childRow({
+            object_id: relayObject,
+            child_object_document_json: childDocument({
+              object_id: relayObject,
+              node_role: "relay_gate",
+              district: "newbo",
+              game_meta: {
+                visible_until: null,
+                compromised: false,
+                collective_progress: null,
+                collective_target: null,
+                unlocked_by: [],
+                vouch_requires: [],
+                vouch_active_for: [],
+                scarcity_remaining: null,
+                held_by_faction: "red",
+                held_until: "2026-12-15T20:00:00-06:00",
+              },
+            }),
+          }),
+          revocationDisplay: null,
+        },
+        "https://humanity.llc",
+        SEASON_OPEN_NOW,
+        {
+          env: { CITY_GAME_ENABLED: "1", CITY_GAME_RELAY_CAPTURE_PLAYER: "1" }
+        }
+      );
+
+      const html = await renderScanPage(vm, "https://humanity.llc");
+
+      // Where am I?
+      expect(html).toContain("NewBo relay arch"); // location name
+      expect(html).toContain("NewBo · Relay · gate"); // role eyebrow
+      expect(html).toContain("Red team"); // faction ownership
+
+      // Primary action button shown for capture-eligible relay
+      expect(html).toContain("Capture relay");
+
+      // Return-to-city-map board link present
+      expect(html).toContain('href="/play/cedar-rapids/map/?node=node_05"');
+    });
+
+    it("renders Primary action: Mark fragment when node is a fragment node", async () => {
+      const vm = buildScanViewModel(
+        PROFILE,
+        QR,
+        {
+          card: cardRow(),
+          qr: qrRow(),
+          verification: summary(),
+          childObject: childRow({
+            object_id: "obj_cr_node_01_newbo",
+            child_object_document_json: childDocument({
+              object_id: "obj_cr_node_01_newbo",
+              node_role: "relay_gate",
+              district: "newbo",
+              game_meta: {
+                visible_until: null,
+                compromised: false,
+                collective_progress: null,
+                collective_target: null,
+                unlocked_by: [],
+                vouch_requires: [],
+                vouch_active_for: [],
+                scarcity_remaining: null,
+                held_by_faction: null,
+              },
+            }),
+          }),
+          revocationDisplay: null,
+        },
+        "https://humanity.llc",
+        SEASON_OPEN_NOW,
+        {
+          env: { CITY_GAME_ENABLED: "1", CITY_GAME_RELAY_CAPTURE_PLAYER: "1" }
+        }
+      );
+
+      const html = await renderScanPage(vm, "https://humanity.llc");
+      expect(html).toContain("Mark fragment");
+    });
+
+    it("shows Unclaimed when relay has no faction hold", async () => {
+      const vm = buildScanViewModel(
+        PROFILE,
+        QR,
+        {
+          card: cardRow(),
+          qr: qrRow(),
+          verification: summary(),
+          childObject: childRow(),
+          revocationDisplay: null,
+        },
+        "https://humanity.llc",
+        SEASON_OPEN_NOW,
+        { env: { CITY_GAME_ENABLED: "1" } }
+      );
+
+      const html = await renderScanPage(vm, "https://humanity.llc");
+      expect(html).toContain("Unclaimed");
+    });
+
+    it("shows no primary action when no action is available (dormant mode)", async () => {
+      // Season not open → dormant mode → no contribute → no primary action
+      const seasonWindow = {
+        ...defaultSeason(),
+        status: "planned",
+        window: {
+          starts_at: "2026-06-06T18:00:00-05:00",
+          ends_at: "2026-06-08T22:00:00-05:00",
+        },
+      };
+      const vm = buildScanViewModel(
+        PROFILE,
+        QR,
+        {
+          card: cardRow(),
+          qr: qrRow(),
+          verification: summary(),
+          childObject: childRow(),
+          revocationDisplay: null,
+        },
+        "https://humanity.llc",
+        new Date("2026-06-06T12:00:00-05:00"), // before window
+        {
+          env: { CITY_GAME_ENABLED: "1" },
+          season: seasonWindow,
+        }
+      );
+
+      expect(vm.gameNode?.mode).toBe("dormant");
+      const html = await renderScanPage(vm, "https://humanity.llc");
+      expect(html).not.toContain("Primary action: Capture relay");
+      expect(html).not.toContain("Primary action: Reinforce hold");
+      expect(html).toContain("Season opens");
+    });
+  });
+
+  describe("generic Humanity scan regression protection", () => {
+    it("renders normal scan page for non-game_node child object", async () => {
+      const vm = buildScanViewModel(
+        PROFILE,
+        QR,
+        {
+          card: cardRow(),
+          qr: qrRow(),
+          verification: summary(),
+          childObject: childRow({
+            object_type: "lost_item_relay",
+            child_object_document_json: JSON.stringify({
+              object_id: "obj_lost_item_01",
+              parent_profile_id: PROFILE,
+              object_type: "lost_item_relay",
+              public_label: "Found keys",
+              public_state: "Keys found near café",
+              status: "active",
+              season_id: null,
+              node_role: null,
+              district: null,
+              object_streams: [
+                { id: "territory", class: "place", label: "Controller", value: "Unclaimed" },
+              ],
+              game_meta: {},
+            }),
+          }),
+          revocationDisplay: null,
+        },
+        "https://humanity.llc",
+        SEASON_OPEN_NOW,
+        { env: { CITY_GAME_ENABLED: "1" } }
+      );
+
+      expect(vm.gameNode).toBeNull();
+      const html = await renderScanPage(vm, "https://humanity.llc");
+      // Should render generic scan content, not game-specific onboarding
+      expect(html).not.toContain('<section class="scan-game-onboarding"');
+      expect(html).not.toContain("Primary action:");
+      expect(html).not.toContain("Wake the city · Signal War");
+    });
+
+    it("renders disabled state for revoked card", async () => {
+      const vm = buildScanViewModel(
+        PROFILE,
+        QR,
+        {
+          card: { ...cardRow(), status: "revoked" },
+          qr: qrRow(),
+          verification: summary(),
+          childObject: null,
+          revocationDisplay: null,
+        },
+        "https://humanity.llc",
+        SEASON_OPEN_NOW,
+        { env: { CITY_GAME_ENABLED: "1" } }
+      );
+
+      expect(vm.kind).toBe("card_revoked");
+      const html = await renderScanPage(vm, "https://humanity.llc");
+      expect(html).toContain("This card has been disabled");
+    });
+
+    it("renders invalid state for revoked QR", async () => {
+      const vm = buildScanViewModel(
+        PROFILE,
+        QR,
+        {
+          card: cardRow(),
+          qr: { ...qrRow(), status: "revoked" },
+          verification: summary(),
+          childObject: null,
+          revocationDisplay: null,
+        },
+        "https://humanity.llc",
+        SEASON_OPEN_NOW,
+        { env: { CITY_GAME_ENABLED: "1" } }
+      );
+
+      expect(vm.kind).toBe("qr_revoked");
+      const html = await renderScanPage(vm, "https://humanity.llc");
+      expect(html).toContain("This QR is no longer valid");
+    });
+  });

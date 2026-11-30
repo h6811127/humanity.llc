@@ -19,7 +19,7 @@ import { composeChildObjectScanState } from "../src/live-object/compose-child-ob
 
 const PROFILE = "7Xk9mP2nQ4rT6vW8yZ1aB3cD5";
 const ENV = { CITY_GAME_ENABLED: "1" };
-const NOW = new Date("2026-06-07T00:00:00-05:00");
+const NOW = new Date("2026-12-07T00:00:00-06:00");
 
 function baseMeta(overrides: Partial<GameMeta> = {}): GameMeta {
   return {
@@ -193,7 +193,7 @@ describe("witness gate parity (scan + board + fog)", () => {
       true
     );
 
-    const now = new Date("2026-06-07T18:00:00-05:00");
+    const now = new Date("2026-12-07T18:00:00-06:00");
     const pendingRow = {
       node_id: "node_gated",
       label: "Gated lore",

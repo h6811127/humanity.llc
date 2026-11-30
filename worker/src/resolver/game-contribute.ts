@@ -1,4 +1,5 @@
-import { PROFILE_ID_REGEX } from "../crypto";
+import { PROFILE_ID_REGEX, PAYLOAD_TYPES, verifySignedDocument } from "../crypto";
+import { NonceReplayGuard } from "../crypto/nonce";
 import { isCareStreamPaused } from "../city-game/scan-view";
 import { validateGameNodeDocument, normalizeGameMeta } from "../city-game/game-meta";
 import { GAME_NODE_OBJECT_TYPE, isCityGameEnabled } from "../city-game/constants";
@@ -9,7 +10,6 @@ import {
 } from "../city-game/season-window";
 import {
   normalizeSiteCode,
-  seasonContributeCode,
   seasonContributableNodeIds,
   seasonFinaleNodeId,
   seasonFragmentNodeIds,
@@ -17,11 +17,13 @@ import {
   seasonObjectIdForNode,
   seasonVouchTargetsFrom,
 } from "../city-game/season-config";
+import { getContributeCode } from "../city-game/season-private";
 import { resolveSeasonForProfile } from "../city-game/season-loader";
 import { applyUnlockSideEffects } from "../city-game/unlock-evaluator";
 import { bumpQuorumProgressWithRetry } from "../city-game/quorum-contribute";
 import {
   applyRelayContributeWithRetry,
+  readHeldFaction,
   type RelayContributeAction,
 } from "../city-game/relay-contribute";
 import { isGameFaction, type GameFaction } from "../city-game/factions";
@@ -44,6 +46,7 @@ import {
   recordGameContributeSeasonUsage,
 } from "../city-game/season-quota";
 import { loadQrCredentialById } from "../db/qr-metadata";
+import { getPlayerFactionForSeason } from "../db/player-credentials";
 import { clientIp, errorResponse, jsonResponse } from "../http/resolver";
 import { parseObjectStreamsFromDocument } from "../validation/object-streams";
 import { CHILD_OBJECT_ID_REGEX } from "./child-objects";
@@ -53,6 +56,7 @@ type ContributeBody = {
   site_code?: string;
   action?: string;
   faction?: string;
+  player_credential?: Record<string, unknown>;
 };
 
 function parseRelayAction(raw: string | undefined): RelayContributeAction {
@@ -157,6 +161,14 @@ export async function handlePostGameContribute(
   const seasonQuota = await enforceGameContributeSeasonQuota(db, season);
   if (seasonQuota) return seasonQuota;
 
+  // Parse body early.
+  let body: ContributeBody;
+  try {
+    body = (await request.json()) as ContributeBody;
+  } catch {
+    return errorResponse("MALFORMED_REQUEST", "Invalid JSON body.", 400);
+  }
+
   const now = new Date();
   const windowPhase = resolveSeasonWindowPhase(now, season);
   if (!isSeasonContributeOpen(windowPhase, env)) {
@@ -174,20 +186,10 @@ export async function handlePostGameContribute(
     return errorResponse("INVALID_OBJECT_ID", "Invalid object_id.", 400);
   }
 
-  let body: ContributeBody;
-  try {
-    body = (await request.json()) as ContributeBody;
-  } catch {
-    return errorResponse("MALFORMED_REQUEST", "Invalid JSON body.", 400);
-  }
-
   const qrId = typeof body.qr_id === "string" ? body.qr_id.trim() : "";
-  const siteCodeRaw = typeof body.site_code === "string" ? body.site_code : "";
+  let siteCodeRaw = typeof body.site_code === "string" ? body.site_code : "";
   if (!qrId) {
     return errorResponse("MALFORMED_REQUEST", "qr_id is required.", 400);
-  }
-  if (!siteCodeRaw.trim()) {
-    return errorResponse("MALFORMED_REQUEST", "site_code is required.", 400);
   }
 
   const qr = await loadQrCredentialById(db, qrId);
@@ -211,17 +213,6 @@ export async function handlePostGameContribute(
     return errorResponse("NOT_CONTRIBUTABLE", "This object does not accept public contributions.", 422);
   }
 
-  const expectedCode = seasonContributeCode(nodeId, season);
-  if (!expectedCode) {
-    return errorResponse("NOT_CONTRIBUTABLE", "Site code is not configured for this node.", 503);
-  }
-  if (normalizeSiteCode(siteCodeRaw) !== normalizeSiteCode(expectedCode.code)) {
-    return errorResponse("INVALID_SITE_CODE", "Site code does not match this place.", 403);
-  }
-  if (expectedCode.epoch !== season.season_id) {
-    return errorResponse("SEASON_MISMATCH", "Site code is not valid for this season.", 403);
-  }
-
   let doc = parseDocument(existing.child_object_document_json);
   let fields;
   try {
@@ -241,6 +232,29 @@ export async function handlePostGameContribute(
   }
 
   const meta = fields.gameMeta;
+  const contributeMode = gameNodeContributeMode(nodeId, meta, fields.nodeRole, season, env);
+
+  // Resolve player faction from cryptographic credential for relay capture/reinforce.
+  // The server, not the client, determines authoritative faction membership.
+  let playerFaction: GameFaction | null = null;
+  if (contributeMode === "capture" || contributeMode === "reinforce") {
+    const nonceGuard = new NonceReplayGuard(`player_credential:${pathObjectId}`);
+    const resolved = await resolvePlayerFactionFromCredential(
+      db,
+      body.player_credential,
+      season.season_id,
+      nonceGuard
+    );
+    if (resolved.error) return resolved.error;
+    playerFaction = resolved.faction;
+  }
+
+  // Site code presence is required for non-relay-capture modes only.
+  // Check before the null-mode guard so missing site_code returns 400
+  // even when the object's contribute mode is null.
+  if (contributeMode !== "capture" && !siteCodeRaw.trim()) {
+    return errorResponse("MISSING_SITE_CODE", "Site code is required to contribute to this place.", 400);
+  }
 
   if (fields.seasonId !== season.season_id) {
     return errorResponse("SEASON_MISMATCH", "Object season does not match this game.", 403);
@@ -254,9 +268,23 @@ export async function handlePostGameContribute(
     );
   }
 
-  const contributeMode = gameNodeContributeMode(nodeId, meta, fields.nodeRole, season, env);
   if (!contributeMode) {
     return errorResponse("NOT_CONTRIBUTABLE", "This object is not accepting contributions.", 422);
+  }
+
+  // Site code value validation for non-relay-capture modes only.
+  if (contributeMode !== "capture") {
+    const siteCodes = (env as Record<string, string | undefined>).CITY_GAME_SITE_CODES;
+    const expectedCode = await getContributeCode(nodeId, { CITY_GAME_SITE_CODES: siteCodes });
+    if (!expectedCode) {
+      return errorResponse("NOT_CONTRIBUTABLE", "Site code is not configured for this place.", 503);
+    }
+    if (normalizeSiteCode(siteCodeRaw) !== normalizeSiteCode(expectedCode.code)) {
+      return errorResponse("INVALID_SITE_CODE", "Site code does not match this place.", 403);
+    }
+    if (expectedCode.epoch !== season.season_id) {
+      return errorResponse("SEASON_MISMATCH", "Site code is not valid for this season.", 403);
+    }
   }
 
   if (contributeMode === "quorum") {
@@ -281,6 +309,64 @@ export async function handlePostGameContribute(
         200,
         { "Cache-Control": "no-store" }
       );
+    }
+  }
+
+  // Same-faction capture idempotency: skip rate limiting and DB writes
+  // when the same faction already holds this relay and it hasn't expired.
+  // Only applies to capture actions — reinforce always mutates state.
+  if (contributeMode === "capture") {
+    const replayAction = parseRelayAction(body.action);
+    if (playerFaction && replayAction === "capture") {
+      const currentHold = readHeldFaction(meta);
+      const heldUntilMs = meta.held_until ? Date.parse(meta.held_until) : NaN;
+      const notExpired = Number.isFinite(heldUntilMs) && heldUntilMs > now.getTime();
+      if (currentHold === playerFaction && notExpired) {
+        return jsonResponse(
+          {
+            object_id: pathObjectId,
+            node_id: nodeId,
+            contribute_mode: "capture",
+            held_by_faction: currentHold,
+            held_until: meta.held_until,
+            cooldown_until: meta.cooldown_until,
+            hold_epoch_start: meta.hold_epoch_start,
+            relay_compromised: meta.compromised ?? false,
+            idempotent: true,
+          },
+          200,
+          { "Cache-Control": "no-store" }
+        );
+      }
+    }
+  }
+
+  // Relay capture cooldown: reject any state-changing action during cooldown.
+  // Same-faction idempotent capture replay already returned above; same-faction
+  // reinforce is also allowed during cooldown (extends hold). Everything else blocked.
+  if (contributeMode === "capture" || contributeMode === "reinforce") {
+    const cooldownUntilMs = meta.cooldown_until ? Date.parse(meta.cooldown_until) : NaN;
+    const cooldownActive = Number.isFinite(cooldownUntilMs) && cooldownUntilMs > now.getTime();
+    if (cooldownActive) {
+      const replayAction = parseRelayAction(body.action);
+      const sameFactionReinforce =
+        playerFaction && replayAction === "reinforce" && playerFaction === readHeldFaction(meta);
+      if (!sameFactionReinforce) {
+        return jsonResponse(
+          {
+            object_id: pathObjectId,
+            node_id: nodeId,
+            contribute_mode: contributeMode,
+            held_by_faction: readHeldFaction(meta),
+            held_until: meta.held_until,
+            cooldown_until: meta.cooldown_until,
+            error: "RELAY_COOLDOWN",
+            message: `Relay is in cooldown until ${new Date(cooldownUntilMs).toISOString().slice(11, 16)}.`,
+          },
+          429,
+          { "Cache-Control": "no-store" }
+        );
+      }
     }
   }
 
@@ -384,7 +470,7 @@ export async function handlePostGameContribute(
   }
 
   if (contributeMode === "capture") {
-    const faction = parseFaction(body.faction);
+    const faction = playerFaction;
     if (!faction) {
       return errorResponse(
         "MALFORMED_REQUEST",
@@ -392,6 +478,7 @@ export async function handlePostGameContribute(
         400
       );
     }
+
     const relayAction = parseRelayAction(body.action);
 
     try {
@@ -414,7 +501,10 @@ export async function handlePostGameContribute(
           contribute_mode: relayResult.actionApplied,
           held_by_faction: relayResult.heldByFaction,
           held_until: relayResult.heldUntil,
+          cooldown_until: relayResult.cooldownUntil,
+          hold_epoch_start: relayResult.holdEpochStart,
           relay_compromised: relayResult.overharvestTriggered,
+          idempotent: relayResult.idempotent,
         },
         200,
         { "Cache-Control": "no-store" }
@@ -447,6 +537,13 @@ export async function handlePostGameContribute(
             "REINFORCE_FACTION_MISMATCH",
             "Reinforce only works when your faction already holds this relay.",
             409
+          );
+        }
+        if (e.message === "RELAY_COOLDOWN") {
+          return errorResponse(
+            "RELAY_COOLDOWN",
+            "Relay is in cooldown after a recent capture or reinforce. Try again later.",
+            429
           );
         }
       }
@@ -484,4 +581,53 @@ export async function handlePostGameContribute(
     200,
     { "Cache-Control": "no-store" }
   );
+}
+
+/**
+ * Verify a player credential signature and resolve the server-bound faction
+ * for the given season. The client-provided faction is never trusted.
+ */
+async function resolvePlayerFactionFromCredential(
+  db: D1Database,
+  playerCredential: Record<string, unknown> | undefined,
+  seasonId: string,
+  nonceGuard: NonceReplayGuard
+): Promise<{
+  faction: GameFaction | null;
+  error: Response | null;
+}> {
+  if (!playerCredential) {
+    return {
+      faction: null,
+      error: errorResponse("MISSING_CREDENTIAL", "Player credential is required for relay capture.", 401),
+    };
+  }
+
+  const result = await verifySignedDocument(playerCredential, {
+    expectedType: PAYLOAD_TYPES.PLAYER_CREDENTIAL,
+    nonceGuard: { assertFresh: (nonce: string) => nonceGuard.assertFresh(nonce) },
+  });
+
+  if (!result.ok) {
+    return {
+      faction: null,
+      error: errorResponse("INVALID_CREDENTIAL", result.message, 401),
+    };
+  }
+
+  const publicKey = result.signature.public_key;
+  const faction = await getPlayerFactionForSeason(db, publicKey, seasonId);
+
+  if (!faction) {
+    return {
+      faction: null,
+      error: errorResponse(
+        "NOT_ENROLLED",
+        "Player is not enrolled in a faction for this season.",
+        403
+      ),
+    };
+  }
+
+  return { faction, error: null };
 }

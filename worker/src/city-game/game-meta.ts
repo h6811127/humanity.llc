@@ -20,6 +20,10 @@ export type GameMeta = {
   /** Signal War — SW-03–SW-07 */
   held_by_faction: string | null;
   held_until: string | null;
+  /** When the current owning faction's hold epoch began (ISO 8601 or null). */
+  hold_epoch_start: string | null;
+  /** When the relay cooldown expires after a successful capture/reinforce (ISO 8601 or null). */
+  cooldown_until: string | null;
   points_per_hour: number | null;
   artifact_id: string | null;
   evolution_week: number | null;
@@ -110,9 +114,11 @@ export function normalizeGameMeta(raw: unknown): GameMeta {
       vouch_active_for: [],
       scarcity_remaining: null,
       fragment_id: null,
-      held_by_faction: null,
-      held_until: null,
-      points_per_hour: null,
+    held_by_faction: null,
+    held_until: null,
+    hold_epoch_start: null,
+    cooldown_until: null,
+    points_per_hour: null,
       artifact_id: null,
       evolution_week: null,
       overharvest_count: null,
@@ -147,6 +153,8 @@ export function normalizeGameMeta(raw: unknown): GameMeta {
     fragment_id: readOptionalString(obj, "fragment_id", 40),
     held_by_faction: heldByFaction,
     held_until: heldUntil,
+    hold_epoch_start: readOptionalString(obj, "hold_epoch_start", 40),
+    cooldown_until: readOptionalString(obj, "cooldown_until", 40),
     points_per_hour: readOptionalInt(obj, "points_per_hour", 0, 10_000),
     artifact_id: readOptionalString(obj, "artifact_id", 40),
     evolution_week: readOptionalInt(obj, "evolution_week", 1, 52),

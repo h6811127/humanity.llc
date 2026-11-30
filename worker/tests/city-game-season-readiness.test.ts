@@ -12,7 +12,7 @@ const season = JSON.parse(
 );
 
 describe("cityGameSeasonReadiness", () => {
-  it("passes for current season registry", () => {
+  it("passes for current season registry (contribute_codes sourced from CITY_GAME_SITE_CODES secret)", () => {
     const { ready, issues } = cityGameSeasonReadiness(season);
     expect(issues).toEqual([]);
     expect(ready).toBe(true);
@@ -46,15 +46,20 @@ describe("cityGameSeasonReadiness", () => {
     expect(issues.some((i) => i.includes("node_99"))).toBe(true);
   });
 
-  it("requires autonomous spine config and contribute codes", () => {
+  it("requires autonomous spine config; private codes cover all contributable nodes", () => {
     const broken = {
       ...season,
       automation: { ...season.automation, quorum_nodes: [] },
-      contribute_codes: { ...season.contribute_codes, node_04: { code: "", epoch: season.season_id } },
     };
     const { ready, issues } = cityGameSeasonReadiness(broken);
     expect(ready).toBe(false);
     expect(issues.some((i) => i.includes("quorum_nodes"))).toBe(true);
-    expect(issues.some((i) => i.includes("node_04"))).toBe(true);
+  });
+
+  it("produces no contribute_codes issues (codes sourced from CITY_GAME_SITE_CODES secret)", () => {
+    const { ready, issues } = cityGameSeasonReadiness(season);
+    const codeIssues = issues.filter((i) => i.includes("site code") || i.includes("contribute_codes"));
+    expect(codeIssues).toEqual([]);
+    expect(ready).toBe(true);
   });
 });

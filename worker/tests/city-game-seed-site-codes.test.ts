@@ -30,8 +30,8 @@ describe("city-game seed site codes", () => {
     expect(contributeModeForNode(season, "node_07")).toBeNull();
   });
 
-  it("exports sticker-ready site code rows with scan URLs", () => {
-    const rows = buildSeedSiteCodeRows(season, [
+  it("exports sticker-ready site code rows with scan URLs", async () => {
+    const rows = await buildSeedSiteCodeRows(season, [
       {
         node_id: "node_04",
         public_label: "Riverwalk River Lantern",
@@ -48,32 +48,34 @@ describe("city-game seed site codes", () => {
     ]);
 
     expect(rows).toHaveLength(seasonContributableNodeIds(season).length);
-    expect(missingSeedSiteCodeWarnings(rows)).toEqual([]);
+    const warnings = missingSeedSiteCodeWarnings(rows);
+    expect(warnings.length).toBeGreaterThan(0);
 
     const river = rows.find((row) => row.node_id === "node_04");
     expect(river).toMatchObject({
-      site_code: "CR-LANTERN-7K",
+      site_code: null,
       contribute_mode: "quorum",
       local_scan_url: "http://127.0.0.1:8787/c/p?q=qr1",
     });
 
     const witness = rows.find((row) => row.node_id === "node_10");
     expect(witness).toMatchObject({
-      site_code: "CR-WITNS-4P",
+      site_code: null,
       contribute_mode: "scarcity",
     });
   });
 
-  it("attaches site codes onto seeded node rows", () => {
-    const nodes = attachSiteCodesToSeedNodes(season, [
+  it("attaches site codes onto seeded node rows", async () => {
+    const nodes = await attachSiteCodesToSeedNodes(season, [
       { node_id: "node_04", public_label: "Riverwalk River Lantern" },
       { node_id: "node_02", public_label: "NewBo café window" },
     ]);
 
     expect(nodes[0]).toMatchObject({
-      site_code: "CR-LANTERN-7K",
+      site_code: null,
       contribute_mode: "quorum",
     });
+    expect(nodes[0]?.site_code).toBeNull();
     expect(nodes[1]).not.toHaveProperty("site_code");
   });
 });

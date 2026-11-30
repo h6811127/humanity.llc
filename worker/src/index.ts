@@ -226,7 +226,11 @@ export default {
     recordOperatorRequestIfEnabled(env, ctx);
 
     setSeasonRootOverride(
-      (env as Record<string, string | undefined>).CITY_GAME_SEASON_ROOT_OVERRIDE
+      (env as Record<string, string | undefined>).CITY_GAME_LOCAL_PLAY_OPEN ===
+        "1"
+        ? (env as Record<string, string | undefined>)
+            .CITY_GAME_SEASON_ROOT_OVERRIDE
+        : null
     );
 
     const canonicalRedirect = maybeCanonicalOriginRedirect(request);

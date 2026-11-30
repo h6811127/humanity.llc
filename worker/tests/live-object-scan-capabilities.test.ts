@@ -122,8 +122,8 @@ function gameScanVm(
 
 describe("buildScanCapabilities (Order 2 — Cedar Rapids verbs)", () => {
   it("advertises open contribute during season play window", () => {
-    const vm = gameScanVm(new Date("2026-06-07T18:00:00.000Z"));
-    const caps = buildScanCapabilities(vm, new Date("2026-06-07T18:00:00.000Z"));
+    const vm = gameScanVm(new Date("2026-12-15T18:00:00.000Z"));
+    const caps = buildScanCapabilities(vm, new Date("2026-12-15T18:00:00.000Z"));
 
     expect(caps.find((c) => c.verb === "read")).toMatchObject({ available: true });
     expect(caps.find((c) => c.verb === "read")).toMatchObject({
@@ -156,7 +156,7 @@ describe("buildScanCapabilities (Order 2 — Cedar Rapids verbs)", () => {
   });
 
   it("marks archive sleep after season ends", () => {
-    const vm = gameScanVm(new Date("2026-09-02T12:00:00.000Z"));
+    const vm = gameScanVm(new Date("2027-01-05T12:00:00.000Z"));
     const caps = buildScanCapabilities(vm, new Date("2026-09-02T12:00:00.000Z"));
 
     expect(caps.find((c) => c.verb === "contribute")).toMatchObject({
@@ -206,7 +206,7 @@ describe("buildScanCapabilities (Order 2 — Cedar Rapids verbs)", () => {
     expect(html).toContain('data-scan-room="season"');
     expect(html).toContain("Riverwalk River Lantern");
     expect(html).toContain("scan-game-onboarding");
-    expect(html).toContain("Open board");
+    expect(html).toContain("Open city map");
   });
 
   it("advertises offer verb on lost-item relay child scans", () => {

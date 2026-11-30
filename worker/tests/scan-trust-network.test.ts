@@ -139,7 +139,7 @@ describe("scan trust network (WS-REALITY)", () => {
         roleEyebrow: "River spine · Temp drop",
         showsContribute: true,
         contributeMode: "collective",
-        contributeSiteCodePlaceholder: "RIVER-04",
+        contributeSiteCodePlaceholder: "From backing card",
         vouchGate: null,
         seasonWindowPhase: "open",
       },

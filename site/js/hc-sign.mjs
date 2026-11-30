@@ -21,6 +21,7 @@ const PAYLOAD_TYPE_REVOCATION = "revocation";
 const PAYLOAD_TYPE_LIVE_CONTROL_RESPONSE = "live_control_response";
 const PAYLOAD_TYPE_VOUCH = "vouch";
 const PAYLOAD_TYPE_VOUCH_REVOCATION = "vouch_revocation";
+const PAYLOAD_TYPE_PLAYER_CREDENTIAL = "player_credential";
 
 /** Default public vouch statement (M6 copy kit  -  max 280 chars). */
 export const DEFAULT_VOUCH_STATEMENT =
@@ -103,6 +104,12 @@ export async function publicKeyFromPrivateKeyBase58(privateKeyBase58) {
 function requireFields(unsigned) {
   if (!unsigned.type || !unsigned.version) {
     throw new Error("Missing type or version on signed payload.");
+  }
+  if (unsigned.type === "player_credential") {
+    if (!unsigned.credential_id) {
+      throw new Error("Missing credential_id on player_credential.");
+    }
+    return;
   }
   if (
     !unsigned.profile_id &&
@@ -419,4 +426,37 @@ export async function signVouchRevocation({
   };
   const unsigned = withProtocolFields(payload, PAYLOAD_TYPE_VOUCH_REVOCATION);
   return signDocument(unsigned, privateKey, publicKeyBase58);
+}
+
+/**
+ * Player credential for season-scoped relay capture auth (Ed25519).
+ * Mirrors worker PLAYER_CREDENTIAL payload type.
+ */
+export async function signPlayerCredential({
+  credentialId,
+  seasonId,
+  faction,
+  privateKeyBase58,
+  publicKeyBase58,
+}) {
+  const privateKey = decodePrivateKeyBase58(privateKeyBase58);
+  const createdAt = new Date().toISOString();
+  const payload = {
+    credential_id: credentialId,
+    public_key: publicKeyBase58,
+    season_id: seasonId,
+    faction,
+    created_at: createdAt,
+    nonce: generateRevocationNonce(),
+  };
+  const unsigned = withProtocolFields(payload, PAYLOAD_TYPE_PLAYER_CREDENTIAL);
+  return signDocument(unsigned, privateKey, publicKeyBase58);
+}
+
+export function postPlayerCredentialUrl() {
+  return new URL("/.well-known/hc/v1/player/credentials", resolverApiOrigin()).href;
+}
+
+export function playerCredentialStorageKey(seasonId) {
+  return `hc_player_credential_${seasonId}`;
 }

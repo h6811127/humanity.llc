@@ -75,9 +75,10 @@ describe("city-game-signal-war-core", () => {
     it("imports and connects resolveRelayPreselectedFaction in scan-game-contribute", () => {
       const src = readFileSync(join(root, "site/js/scan-game-contribute.mjs"), "utf8");
       expect(src).toContain("resolveRelayPreselectedFaction");
-      expect(src).toContain("applyFactionPledgePreselect");
       expect(src).toContain("SIGNAL_WAR_PLEDGE_STORAGE_KEY");
-      expect(src).toContain("select.value = faction");
+      expect(src).toContain("readFactionPledgeForSeason");
+      expect(src).toContain("scan-game-faction-card");
+      expect(src).toContain("dataset.faction");
     });
   });
 });

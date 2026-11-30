@@ -32,6 +32,7 @@ export async function refreshCityGameMapSnapshot(boardRoot, seasonId) {
     renderTickerHeadlines(tickerList, snapshot.headlines);
     applySnapshotToMapBoard(boardRoot, snapshot);
     boardRoot.dataset.snapshotLoaded = "1";
+    boardRoot.dispatchEvent(new CustomEvent("city-game-map-leaflet-update", { detail: snapshot }));
     return snapshot;
   } catch {
     if (tickerList instanceof HTMLUListElement && !tickerList.dataset.loaded) {

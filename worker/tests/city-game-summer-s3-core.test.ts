@@ -33,7 +33,7 @@ describe("city-game-summer-s3-core (CR-E02 / SW-10)", () => {
   it("resolves week-1 Friday bulletin on node_21 after season start", () => {
     const slot = resolveActiveBulletinSlot(
       "node_21",
-      new Date("2026-06-13T18:00:00-05:00"),
+      new Date("2026-12-13T18:00:00-06:00"),
       seasonS3
     );
     expect(slot?.bulletin).toContain("Friday whisper");
@@ -47,7 +47,7 @@ describe("city-game-summer-s3-core (CR-E02 / SW-10)", () => {
         { id: "territory", class: "place", label: "Controller", value: "Unclaimed" },
       ],
       "node_31",
-      new Date("2026-06-28T12:00:00-05:00"),
+      new Date("2026-12-25T12:00:00-06:00"),
       seasonS3,
       {
         nodeRole: "relay_gate",

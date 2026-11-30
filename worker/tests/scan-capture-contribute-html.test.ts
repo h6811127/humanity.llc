@@ -6,8 +6,8 @@ import type { ScanViewModel } from "../src/resolver/scan-state";
 
 /**
  * Verifies the Worker-rendered capture/reinforce contribute DOM contract matches
- * what site/js/scan-game-contribute.mjs (applyFactionPledgePreselect / init)
- * expects. Uses the same renderer path as production scan pages (renderScanPage).
+ * what site/js/scan-game-contribute.mjs (init / submitContribute) expects.
+ * Uses the same renderer path as production scan pages (renderScanPage).
  */
 function relayVm(mode: "capture" | "reinforce"): ScanViewModel {
   const vm = {
@@ -91,31 +91,42 @@ function relayVm(mode: "capture" | "reinforce"): ScanViewModel {
   return vm;
 }
 
-describe("capture/reinforce contribute HTML ↔ client autofill contract", () => {
+describe("capture/reinforce contribute HTML ↔ client contract", () => {
   it.each(["capture", "reinforce"] as const)(
-    "renders %s hero data attrs and faction controls the client module expects",
+    "renders %s hero data attrs and faction buttons the client module expects",
     async (mode) => {
       const html = await renderScanPage(relayVm(mode), "https://humanity.llc");
 
-      // Client (scan-game-contribute.mjs): isContributePage / isCaptureMode / season
+      // Client: isContributePage / isCaptureMode / season
       expect(html).toContain('id="scan-safety-header"');
       expect(html).toContain('data-game-contribute="1"');
       expect(html).toContain(`data-game-contribute-mode="${mode}"`);
       expect(html).toContain('data-season-id="cr_season_01_wake"');
 
-      // Client: applyFactionPledgePreselect targets #scan-game-contribute-faction
-      expect(html).toContain('id="scan-game-contribute-faction"');
-      expect(html).toContain('name="faction"');
-      expect(html).toContain('value="green"');
+      // Client: faction buttons (visual, not dropdown)
+      expect(html).toContain('.scan-game-faction-btn[data-faction="red"]');
+      expect(html).toContain('.scan-game-faction-btn[data-faction="blue"]');
+      expect(html).toContain('.scan-game-faction-btn[data-faction="green"]');
+      expect(html).toContain('.scan-game-faction-btn[data-faction="yellow"]');
 
-      // Relay actions (client wires submit="capture", reinforce="reinforce")
-      expect(html).toContain('id="scan-game-contribute-submit"');
-      expect(html).toContain('id="scan-game-contribute-reinforce"');
-      expect(html).toContain('data-relay-action="capture"');
-      expect(html).toContain('data-relay-action="reinforce"');
+      // No manual site-code input
+      expect(html).not.toContain('name="site_code"');
+
+      // Relay actions (server renders data-relay-action matching contribute mode;
+      // client-side JS switches to reinforce when player faction matches relay hold)
+      expect(html).toContain('id="scan-game-capture-submit"');
+      expect(html).toContain(`data-relay-action="${mode}"`);
+
+      // Success + unavailable screens present in SSR
+      expect(html).toContain('id="scan-game-success-screen"');
+      expect(html).toContain('id="scan-game-unavailable-screen"');
+      expect(html).toContain('id="scan-game-faction-picker"');
+
+      // Relay hold display
+      expect(html).toContain('id="scan-game-relay-hold-value"');
 
       // Capture/reinforce share the relay capture block class (SSR contract)
-      expect(html).toContain("scan-game-contribute--capture");
+      expect(html).toContain("scan-game-screen--capture");
     }
   );
 });

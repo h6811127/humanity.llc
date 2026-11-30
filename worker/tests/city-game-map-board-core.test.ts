@@ -90,8 +90,8 @@ describe("city-game map board render", () => {
   });
 
   it("uses unified scan-focused row CTAs", () => {
-    expect(resolveRowScanCta("relay_gate")).toBe("Scan sticker");
-    expect(resolveRowScanCta("temp_drop", undefined, { hasScanUrl: true })).toBe("Scan sticker");
+    expect(resolveRowScanCta("relay_gate")).toBe("View digital scan");
+    expect(resolveRowScanCta("temp_drop", undefined, { hasScanUrl: true })).toBe("View digital scan");
     expect(buildMapNodeSecondaryActionsHtml("https://maps.example/a", "")).toContain(
       "city-game-map-maps-link--text"
     );
@@ -109,16 +109,14 @@ describe("city-game map board render", () => {
     expect(html).toContain('id="city-game-map-mission"');
     expect(html).toContain("Open in Maps");
     expect(html).toContain("city-game-map-node-live");
-    expect(html).toContain("Scan sticker");
+    expect(html).toContain("View digital scan");
     expect(html).toContain("city-game-map-node-secondary-actions");
     expect(html).not.toContain("Find this relay");
     expect(html).toContain('id="city-game-map-selection-panel"');
     expect(html).not.toContain('id="city-game-map-spotlight"');
     expect(html).toContain("Riverwalk River Lantern");
-    expect(html).toContain("city-game-map-pin--next");
-    expect(html).toContain("city-game-map-pin-state");
-    expect(html).toContain("city-game-map-pin--spine");
-    expect(html).toContain("city-game-map-pin-hit");
+    expect(html).toContain("city-game-map-leaflet");
+    expect(html).toContain("leaflet");
     expect(html).toContain("city-game-map-list-lens");
     expect(html).toContain('data-list-lens="spine"');
     expect(html).toContain('data-active-list-lens="spine"');
@@ -217,7 +215,7 @@ describe("city-game map board render", () => {
     expect(html).toContain('id="district-sketch">');
     expect(html).not.toContain('id="district-sketch" open');
     expect(html).toContain("District sketch");
-    expect(html).toContain("not a street map");
+    expect(html).toContain("real locations");
     expect(html).toContain("Data policy");
     expect(html).not.toContain("city-game-map-advanced");
     expect(html).toContain("Hidden on the sketch");
@@ -276,7 +274,7 @@ describe("city-game map board render", () => {
     const details = node04.indexOf('data-state-first="details"');
     const what = node04.indexOf("data-node-card-what");
     const effect = node04.indexOf("data-node-effect");
-    const scanCta = node04.indexOf("Scan sticker");
+    const scanCta = node04.indexOf("View digital scan");
     const mapsLink = node04.indexOf("Open in Maps");
     const actionsBlock = node04.match(
       /data-state-first="actions"[\s\S]*?(?=data-state-first="details")/
@@ -289,7 +287,7 @@ describe("city-game map board render", () => {
     expect(scanCta).toBeGreaterThan(actions);
     expect(scanCta).toBeLessThan(details);
     expect(mapsLink).toBeGreaterThan(details);
-    expect(actionsBlock).toContain("Scan sticker");
+    expect(actionsBlock).toContain("View digital scan");
     expect(actionsBlock).not.toContain("Open in Maps");
   });
 });

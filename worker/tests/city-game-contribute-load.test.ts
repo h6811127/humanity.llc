@@ -280,7 +280,7 @@ describe("game-contribute load (B5)", () => {
           body: JSON.stringify({ qr_id: QR, site_code: "CR-LANTERN-7K" }),
         }),
         db as unknown as D1Database,
-        { CITY_GAME_ENABLED: "1" },
+        { CITY_GAME_ENABLED: "1", CITY_GAME_SITE_CODES: JSON.stringify({ node_04: { code: "CR-LANTERN-7K", epoch: "cr_season_01_wake" } }) },
         PROFILE,
         RIVER_OBJECT
       )
@@ -320,7 +320,7 @@ describe("game-contribute load (B5)", () => {
           body: JSON.stringify({ qr_id: QR, site_code: "CR-LANTERN-7K" }),
         }),
         db as unknown as D1Database,
-        { CITY_GAME_ENABLED: "1" },
+        { CITY_GAME_ENABLED: "1", CITY_GAME_SITE_CODES: JSON.stringify({ node_04: { code: "CR-LANTERN-7K", epoch: "cr_season_01_wake" } }) },
         PROFILE,
         RIVER_OBJECT
       );

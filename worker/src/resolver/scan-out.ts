@@ -70,7 +70,13 @@ export async function handleGetScanOut(
   const { payload, domain, known } = verified;
   const stayUrl = `${stayBase}?q=${encodeURIComponent(payload.qr_id)}`;
   const ctx = await loadScanContext(env, profileId, payload.qr_id);
-  const vm = buildScanViewModel(profileId, payload.qr_id, ctx, origin);
+  const vm = buildScanViewModel(profileId, payload.qr_id, ctx, origin, undefined, {
+    env: {
+      CITY_GAME_ENABLED: env.CITY_GAME_ENABLED,
+      CITY_GAME_LOCAL_PLAY_OPEN: env.CITY_GAME_LOCAL_PLAY_OPEN,
+      CITY_GAME_OPERATOR_DIGITAL_PLAY: env.CITY_GAME_OPERATOR_DIGITAL_PLAY,
+    },
+  });
 
   if (go) {
     return new Response(null, {

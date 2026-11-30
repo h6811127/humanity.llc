@@ -136,7 +136,7 @@ describe("scan revoke truth contract (Phase 3 / M3.6)", () => {
     expect(activeEtag).not.toBe(revokedEtag);
   });
 
-  it("revoked scan HTML uses no-store; active keeps short must-revalidate cache", () => {
+  it("revoked scan HTML uses no-store; active keeps no-store cache", () => {
     const activeVm = buildScanViewModel(
       PROFILE,
       QR,
@@ -157,7 +157,9 @@ describe("scan revoke truth contract (Phase 3 / M3.6)", () => {
 
     expect(activeVm.cacheControl).toBe(CACHE_ACTIVE);
     expect(revokedVm.cacheControl).toBe(CACHE_NO_STORE);
-    expect(CACHE_ACTIVE).toContain("must-revalidate");
+    expect(CACHE_ACTIVE).toBe("no-store");
+    expect(CACHE_ACTIVE).not.toContain("max-age");
+    expect(CACHE_ACTIVE).not.toContain("must-revalidate");
     expect(CACHE_ACTIVE).not.toContain("stale-while-revalidate");
   });
 

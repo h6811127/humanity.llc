@@ -180,6 +180,8 @@ describe("city game game_meta", () => {
       fragment_id: null,
       held_by_faction: null,
       held_until: null,
+      hold_epoch_start: null,
+      cooldown_until: null,
       points_per_hour: null,
       artifact_id: null,
       evolution_week: null,

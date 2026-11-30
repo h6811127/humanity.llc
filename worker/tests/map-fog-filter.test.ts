@@ -39,7 +39,7 @@ describe("map-fog-filter (SW-08)", () => {
   });
 
   it("hides unclaimed relays in signal_war mode", () => {
-    const now = new Date("2026-06-07T18:00:00-05:00");
+    const now = new Date("2026-12-07T18:00:00-06:00");
     const rumored = rumoredNodeIdsForSeason(CR_SEASON_01, now);
     const relay = row({
       node_id: "node_99",
@@ -57,7 +57,7 @@ describe("map-fog-filter (SW-08)", () => {
   });
 
   it("shows owned relays and bulletin-rumored nodes", () => {
-    const now = new Date("2026-06-07T18:00:00-05:00");
+    const now = new Date("2026-12-07T18:00:00-06:00");
     const rumored = rumoredNodeIdsForSeason(CR_SEASON_01, now);
     expect(rumored.has("node_01")).toBe(true);
 
@@ -66,7 +66,7 @@ describe("map-fog-filter (SW-08)", () => {
       role: "relay_gate",
       game_meta: normalizeGameMeta({
         held_by_faction: "blue",
-        held_until: "2026-06-08T12:00:00.000Z",
+        held_until: "2026-12-20T12:00:00.000Z",
       }),
     });
     expect(
@@ -94,7 +94,7 @@ describe("map-fog-filter (SW-08)", () => {
   });
 
   it("always shows cooperative sanctuary nodes under signal_war fog", () => {
-    const now = new Date("2026-06-07T18:00:00-05:00");
+    const now = new Date("2026-12-07T18:00:00-06:00");
     const rumored = rumoredNodeIdsForSeason(CR_SEASON_01, now);
     const sanctuary = row({
       node_id: "node_02",
@@ -112,7 +112,7 @@ describe("map-fog-filter (SW-08)", () => {
   });
 
   it("filterNodesForMapBoard drops hidden relay rows from snapshot list", () => {
-    const now = new Date("2026-06-07T18:00:00-05:00");
+    const now = new Date("2026-12-07T18:00:00-06:00");
     const nodes = [
       row({
         node_id: "node_02",
@@ -128,7 +128,7 @@ describe("map-fog-filter (SW-08)", () => {
         role: "relay_gate",
         game_meta: normalizeGameMeta({
           held_by_faction: "red",
-          held_until: "2026-06-08T12:00:00.000Z",
+        held_until: "2026-12-20T12:00:00.000Z",
         }),
       }),
     ];

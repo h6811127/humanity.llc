@@ -75,7 +75,7 @@ describe("composeChildObjectScanState (Order 4 — time + stream pipeline)", () 
       },
       season,
       env: { CITY_GAME_ENABLED: "1" },
-      now: new Date("2026-06-07T00:00:00-05:00"),
+      now: new Date("2026-12-07T00:00:00-06:00"),
     });
 
     expect(composed.gameNode?.mode).toBe("game");

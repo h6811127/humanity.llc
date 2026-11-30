@@ -3,6 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { handlePostGameContribute } from "../src/resolver/game-contribute";
 import * as seasonWindow from "../src/city-game/season-window";
 import { CITY_GAME_SEASON_ROOT_PROFILE } from "./city-game-fixture-profile";
+import { signDocument, withProtocolFields, PAYLOAD_TYPES, encodeBase58, BASE58_ALPHABET } from "../src/crypto";
+import { randomBytes } from "crypto";
+import { getPublicKeyAsync } from "@noble/ed25519";
 
 const PROFILE = CITY_GAME_SEASON_ROOT_PROFILE;
 const RIVER_OBJECT = "obj_cr_node_04_river";
@@ -134,6 +137,7 @@ class ContributeDb {
 
   rateBuckets = new Map<string, { count: number; window_start: string }>();
   contributeBuckets = new Map<string, number>();
+  credentials = new Map<string, { publicKeyBase58: string; seasonId: string; faction: string }>();
 
   prepare(sql: string) {
     const db = this;
@@ -158,6 +162,24 @@ class ContributeDb {
               const key = `${objectId}:${seasonId}:${bucketDate}`;
               const count = db.contributeBuckets.get(key);
               return count != null ? ({ contribution_count: count } as T) : null;
+            }
+            if (sql.includes("player_credentials") && sql.includes("public_key_base58")) {
+              const publicKey = String(args[0]);
+              const seasonId = String(args[1]);
+              for (const cred of db.credentials.values()) {
+                if (cred.publicKeyBase58 === publicKey && cred.seasonId === seasonId) {
+                  return {
+                    credential_id: "cred_test",
+                    public_key_base58: cred.publicKeyBase58,
+                    season_id: cred.seasonId,
+                    faction: cred.faction,
+                    created_at: CREATED,
+                    last_used_at: null,
+                    credential_document_json: "{}",
+                  } as T;
+                }
+              }
+              return null as T | null;
             }
             return null as T | null;
           },
@@ -204,6 +226,15 @@ class ContributeDb {
               const current = db.contributeBuckets.get(key) ?? 0;
               db.contributeBuckets.set(key, current + 1);
             }
+            if (sql.startsWith("INSERT INTO player_credentials")) {
+              const publicKeyBase58 = String(args[1]);
+              const seasonId = String(args[2]);
+              const faction = String(args[3]);
+              db.credentials.set("cred_test", { publicKeyBase58, seasonId, faction });
+            }
+            if (sql.startsWith("UPDATE player_credentials SET last_used_at")) {
+              // no-op in mock
+            }
             return { success: true, meta: { changes: 1 } };
           },
           async all<T>() {
@@ -215,10 +246,45 @@ class ContributeDb {
   }
 }
 
+async function makePlayerCredential(
+  db: ContributeDb,
+  faction: string,
+  seasonId: string = "cr_season_01_wake"
+): Promise<Record<string, unknown>> {
+  const privateKey = randomBytes(32);
+  const publicKey = await getPublicKeyAsync(privateKey);
+  const publicKeyBase58 = encodeBase58(publicKey);
+
+  const unsigned = withProtocolFields(
+    {
+      credential_id: Array.from(randomBytes(24), (b) => BASE58_ALPHABET[b % BASE58_ALPHABET.length]).join(""),
+      public_key: publicKeyBase58,
+      season_id: seasonId,
+      faction,
+      created_at: new Date().toISOString(),
+      nonce: Math.random().toString(36).slice(2),
+    },
+    PAYLOAD_TYPES.PLAYER_CREDENTIAL
+  );
+
+  const signed = await signDocument(unsigned, {
+    privateKey,
+    publicKeyBase58,
+  });
+
+  db.credentials.set("cred_test", {
+    publicKeyBase58,
+    seasonId,
+    faction,
+  });
+
+  return signed;
+}
+
 describe("game-contribute", () => {
   beforeEach(() => {
     vi.useFakeTimers();
-    vi.setSystemTime(new Date("2026-06-07T18:00:00-05:00"));
+    vi.setSystemTime(new Date("2026-12-15T12:00:00-06:00"));
   });
 
   afterEach(() => {
@@ -251,7 +317,7 @@ describe("game-contribute", () => {
         body: JSON.stringify({ qr_id: QR, site_code: "WRONG-CODE" }),
       }),
       db as unknown as D1Database,
-      { CITY_GAME_ENABLED: "1" },
+      { CITY_GAME_ENABLED: "1", CITY_GAME_SITE_CODES: JSON.stringify({ node_04: { code: "CR-LANTERN-7K", epoch: "cr_season_01_wake" } }) },
       PROFILE,
       RIVER_OBJECT
     );
@@ -267,7 +333,7 @@ describe("game-contribute", () => {
         body: JSON.stringify({ qr_id: QR, site_code: "cr-lantern-7k" }),
       }),
       db as unknown as D1Database,
-      { CITY_GAME_ENABLED: "1" },
+      { CITY_GAME_ENABLED: "1", CITY_GAME_SITE_CODES: JSON.stringify({ node_04: { code: "CR-LANTERN-7K", epoch: "cr_season_01_wake" } }) },
       PROFILE,
       RIVER_OBJECT
     );
@@ -416,7 +482,7 @@ describe("game-contribute", () => {
           body: JSON.stringify({ qr_id: qrId, site_code: code }),
         }),
         db as unknown as D1Database,
-        { CITY_GAME_ENABLED: "1" },
+        { CITY_GAME_ENABLED: "1", CITY_GAME_SITE_CODES: JSON.stringify({ node_09: { code: "CR-MURAL-2F", epoch: "cr_season_01_wake" }, node_11: { code: "CR-MARK-9P", epoch: "cr_season_01_wake" }, node_01: { code: "CR-RELAY-1N", "epoch": "cr_season_01_wake" } }) },
         PROFILE,
         objectId
       );
@@ -516,7 +582,7 @@ describe("game-contribute", () => {
         body: JSON.stringify({ qr_id: WITNESS_QR, site_code: "CR-WITNS-4P" }),
       }),
       db as unknown as D1Database,
-      { CITY_GAME_ENABLED: "1" },
+      { CITY_GAME_ENABLED: "1", CITY_GAME_SITE_CODES: JSON.stringify({ node_10: { code: "CR-WITNS-4P", epoch: "cr_season_01_wake" } }) },
       PROFILE,
       WITNESS_OBJECT
     );
@@ -544,7 +610,7 @@ describe("game-contribute", () => {
         body: JSON.stringify({ qr_id: WITNESS_QR, site_code: "cr-witns-4p" }),
       }),
       db as unknown as D1Database,
-      { CITY_GAME_ENABLED: "1" },
+      { CITY_GAME_ENABLED: "1", CITY_GAME_SITE_CODES: JSON.stringify({ node_10: { code: "CR-WITNS-4P", epoch: "cr_season_01_wake" } }) },
       PROFILE,
       WITNESS_OBJECT
     );
@@ -567,7 +633,7 @@ describe("game-contribute", () => {
         body: JSON.stringify({ qr_id: QR, site_code: "CR-LANTERN-7K" }),
       }),
       db as unknown as D1Database,
-      { CITY_GAME_ENABLED: "1" },
+      { CITY_GAME_ENABLED: "1", CITY_GAME_SITE_CODES: JSON.stringify({ node_04: { code: "CR-LANTERN-7K", epoch: "cr_season_01_wake" } }) },
       PROFILE,
       RIVER_OBJECT
     );
@@ -587,7 +653,7 @@ describe("game-contribute", () => {
         body: JSON.stringify({ qr_id: QR, site_code: "CR-LANTERN-7K" }),
       }),
       db as unknown as D1Database,
-      { CITY_GAME_ENABLED: "1", CITY_GAME_LOCAL_PLAY_OPEN: "1" },
+      { CITY_GAME_ENABLED: "1", CITY_GAME_LOCAL_PLAY_OPEN: "1", CITY_GAME_SITE_CODES: JSON.stringify({ node_04: { code: "CR-LANTERN-7K", epoch: "cr_season_01_wake" } }) },
       PROFILE,
       RIVER_OBJECT
     );
@@ -648,19 +714,21 @@ describe("game-contribute", () => {
       updated_at: CREATED,
     });
 
+    const credential = await makePlayerCredential(db, "red");
+
     const res = await handlePostGameContribute(
       new Request("https://humanity.llc/.well-known/hc/v1/cards/x/objects/y/game-contribute", {
         method: "POST",
         headers: { "Content-Type": "application/json", "CF-Connecting-IP": "203.0.113.40" },
         body: JSON.stringify({
           qr_id: BRIDGE_QR,
-          site_code: "CR-BRIDGE-5B",
           faction: "red",
           action: "capture",
+          player_credential: credential,
         }),
       }),
       db as unknown as D1Database,
-      { CITY_GAME_ENABLED: "1" },
+      { CITY_GAME_ENABLED: "1", CITY_GAME_LOCAL_PLAY_OPEN: "1" },
       PROFILE,
       BRIDGE_OBJECT
     );

@@ -27,22 +27,6 @@
     "node_39": { "x": 0.36, "y": 0.56 },
     "node_40": { "x": 0.32, "y": 0.78 }
   },
-  "contribute_codes": {
-    "node_20": { "code": "CR-WARD-20", "epoch": "cr_season_01_wake" },
-    "node_21": { "code": "CR-SGN-21", "epoch": "cr_season_01_wake" },
-    "node_22": { "code": "CR-COIL-22", "epoch": "cr_season_01_wake" },
-    "node_23": { "code": "CR-MUSM-23", "epoch": "cr_season_01_wake" },
-    "node_25": { "code": "CR-HRTG-25", "epoch": "cr_season_01_wake" },
-    "node_27": { "code": "CR-FEST-27", "epoch": "cr_season_01_wake" },
-    "node_31": { "code": "CR-CSPS-31", "epoch": "cr_season_01_wake" },
-    "node_33": { "code": "CR-PARA-33", "epoch": "cr_season_01_wake" },
-    "node_34": { "code": "CR-3RD-34", "epoch": "cr_season_01_wake" },
-    "node_36": { "code": "CR-NCSM-36", "epoch": "cr_season_01_wake" },
-    "node_38": { "code": "CR-AMPH-38", "epoch": "cr_season_01_wake" },
-    "node_40": { "code": "CR-STGE-40", "epoch": "cr_season_01_wake" },
-    "node_08": { "code": "CR-BENCH-08", "epoch": "cr_season_01_wake" },
-    "node_37": { "code": "CR-BAKE-37", "epoch": "cr_season_01_wake" }
-  },
   "relay_capture_nodes_add": [
     "node_08",
     "node_20",

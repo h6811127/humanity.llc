@@ -66,7 +66,7 @@ describe("season snapshot API", () => {
 
   it("returns bulletin headlines from schedule when season root is unset", async () => {
     vi.useFakeTimers();
-    vi.setSystemTime(new Date("2026-06-07T18:00:00-05:00"));
+    vi.setSystemTime(new Date("2026-12-15T18:00:00-06:00"));
 
     const res = await handleGetSeasonSnapshot(
       new Request(`http://127.0.0.1:8787/.well-known/hc/v1/seasons/${SEASON_ID}/snapshot`),
@@ -104,7 +104,7 @@ describe("season snapshot API", () => {
 
   it("returns 304 when If-None-Match matches cached snapshot (R-19)", async () => {
     vi.useFakeTimers();
-    vi.setSystemTime(new Date("2026-06-07T18:00:00-05:00"));
+    vi.setSystemTime(new Date("2026-12-15T18:00:00-06:00"));
 
     const url = `http://127.0.0.1:8787/.well-known/hc/v1/seasons/${SEASON_ID}/snapshot`;
     const env = { CITY_GAME_ENABLED: "1", DB: new SnapshotDb() as never };
@@ -128,7 +128,7 @@ describe("season snapshot API", () => {
 
   it("omits per-player fields from snapshot shape", async () => {
     vi.useFakeTimers();
-    vi.setSystemTime(new Date("2026-06-07T18:00:00-05:00"));
+    vi.setSystemTime(new Date("2026-12-15T18:00:00-06:00"));
 
     const res = await handleGetSeasonSnapshot(
       new Request(`http://127.0.0.1:8787/.well-known/hc/v1/seasons/${SEASON_ID}/snapshot`),

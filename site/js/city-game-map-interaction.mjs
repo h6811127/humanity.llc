@@ -86,11 +86,13 @@ function refreshSelectionFeedbackBar(boardRoot) {
  */
 function syncSelectionPanel(boardRoot, nodeId) {
   const panel = boardRoot.querySelector("#city-game-map-selection-panel");
+  const backdrop = boardRoot.querySelector(".city-game-map-selection-backdrop");
   if (!(panel instanceof HTMLElement)) return;
 
   const id = String(nodeId ?? "").trim();
   if (!id) {
     panel.hidden = true;
+    if (backdrop instanceof HTMLElement) backdrop.classList.remove("city-game-map-selection-backdrop--visible");
     return;
   }
 
@@ -99,6 +101,7 @@ function syncSelectionPanel(boardRoot, nodeId) {
   );
   if (!(row instanceof HTMLElement)) {
     panel.hidden = true;
+    if (backdrop instanceof HTMLElement) backdrop.classList.remove("city-game-map-selection-backdrop--visible");
     return;
   }
 
@@ -161,13 +164,14 @@ function syncSelectionPanel(boardRoot, nodeId) {
   }
 
   panel.hidden = false;
+  if (backdrop instanceof HTMLElement) backdrop.classList.add("city-game-map-selection-backdrop--visible");
 }
 
 /**
  * @param {HTMLElement} boardRoot
  * @param {string | null} nodeId
  */
-function setHighlightNode(boardRoot, nodeId) {
+export function setHighlightNode(boardRoot, nodeId) {
   const networkLens = boardRoot.classList.contains("city-game-map-board--network-lens");
   if (nodeId) {
     boardRoot.dataset.highlightNodeId = nodeId;
@@ -471,6 +475,17 @@ function openMapFiltersPanelIfFiltered(boardRoot, queryState) {
  */
 export function bootCityGameMapInteraction(boardRoot, season) {
   if (!boardRoot || !season) return;
+
+  // Tap-outside-to-dismiss backdrop for bottom sheet
+  let backdrop = boardRoot.querySelector(".city-game-map-selection-backdrop");
+  if (!(backdrop instanceof HTMLElement)) {
+    backdrop = document.createElement("div");
+    backdrop.className = "city-game-map-selection-backdrop";
+    backdrop.addEventListener("click", () => {
+      setHighlightNode(boardRoot, null);
+    });
+    boardRoot.appendChild(backdrop);
+  }
 
   const typeToolbar = boardRoot.querySelector(".city-game-map-type-filter");
   if (typeToolbar instanceof HTMLElement) {

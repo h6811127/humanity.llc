@@ -169,3 +169,16 @@ export interface RelationshipEdgeRow {
   created_at: string;
   updated_at: string;
 }
+
+export const PLAYER_FACTIONS = ["red", "blue", "green", "yellow"] as const;
+export type PlayerFaction = (typeof PLAYER_FACTIONS)[number];
+
+export interface PlayerCredentialRow {
+  credential_id: string;
+  public_key_base58: string;
+  season_id: string;
+  faction: PlayerFaction;
+  created_at: string;
+  last_used_at: string | null;
+  credential_document_json: string;
+}

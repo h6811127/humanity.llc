@@ -14,9 +14,10 @@ const mapPageHtml = readFileSync(join(root, "site/play/cedar-rapids/map/index.ht
 describe("city game map page boot", () => {
   it("wires M4 list↔pin interaction after board render", () => {
     expect(mapPageCoreSrc).toContain(
-      'import { bootCityGameMapInteraction } from "./city-game-map-interaction.mjs"'
+      'import { bootCityGameMapInteraction, setHighlightNode } from "./city-game-map-interaction.mjs"'
     );
     expect(mapPageCoreSrc).toContain("bootCityGameMapInteraction(boardRoot, season)");
+    expect(mapPageCoreSrc).toContain("bootLeafletMap(boardRoot, season)");
     expect(mapPageCoreSrc.indexOf("bootCityGameMapInteraction(boardRoot, season)")).toBeLessThan(
       mapPageCoreSrc.indexOf("bootCityGameMapSnapshot(")
     );

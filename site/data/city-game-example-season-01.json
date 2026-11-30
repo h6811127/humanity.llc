@@ -217,12 +217,6 @@
       "label": "River lantern opens old town arch"
     }
   ],
-  "contribute_codes": {
-    "node_02": {
-      "code": "EX-LANTERN-1",
-      "epoch": "example_city_season_01"
-    }
-  },
   "automation": {
     "quorum_nodes": [
       "node_02"

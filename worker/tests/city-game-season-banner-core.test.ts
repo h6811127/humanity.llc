@@ -22,21 +22,21 @@ const season = JSON.parse(
 describe("city-game-season-banner-core", () => {
   it("formats season window label", () => {
     expect(formatSeasonWindowLabel(season)).toBe(
-      "Opens June 6 at 6 PM · Ends Sept 1 at 10 PM"
+      "Opens Dec 1 at 6 PM · Ends Dec 31 at 11:59 PM"
     );
   });
 
   it("formats single instants for banner lines", () => {
-    expect(formatSeasonWindowInstant("2026-06-06T18:00:00-05:00")).toBe("June 6 at 6 PM");
-    expect(formatSeasonWindowInstant("2026-09-01T22:00:00-05:00")).toBe("Sept 1 at 10 PM");
+    expect(formatSeasonWindowInstant("2026-12-01T18:00:00-06:00")).toBe("Dec 1 at 6 PM");
+    expect(formatSeasonWindowInstant("2026-12-31T23:59:59-06:00")).toBe("Dec 31 at 11:59 PM");
   });
 
   it("resolves before, open, and after phases", () => {
-    expect(resolveSeasonWindowPhase(new Date("2026-06-06T12:00:00-05:00"), season)).toBe(
+    expect(resolveSeasonWindowPhase(new Date("2026-11-30T12:00:00-06:00"), season)).toBe(
       "before"
     );
-    expect(resolveSeasonWindowPhase(new Date("2026-06-07T12:00:00-05:00"), season)).toBe("open");
-    expect(resolveSeasonWindowPhase(new Date("2026-09-02T08:00:00-05:00"), season)).toBe("after");
+    expect(resolveSeasonWindowPhase(new Date("2026-12-15T12:00:00-06:00"), season)).toBe("open");
+    expect(resolveSeasonWindowPhase(new Date("2027-01-02T08:00:00-06:00"), season)).toBe("after");
   });
 
   it("uses phase-aware headlines and body copy", () => {

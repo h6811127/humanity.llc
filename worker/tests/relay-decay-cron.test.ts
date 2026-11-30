@@ -88,7 +88,7 @@ function bridgeRow(overrides: Record<string, unknown> = {}) {
       ],
       game_meta: normalizeGameMeta({
         held_by_faction: "red",
-        held_until: "2026-06-08T12:00:00.000Z",
+        held_until: "2026-12-20T12:00:00.000Z",
       }),
     }),
     created_at: CREATED,
@@ -105,7 +105,7 @@ describe("relay-decay-cron (SW-05)", () => {
     const decayed = await persistRelayDecayIfExpired(db as unknown as D1Database, {
       objectId: BRIDGE_OBJECT,
       parentProfileId: PROFILE,
-      now: new Date("2026-06-08T13:00:00.000Z"),
+      now: new Date("2026-12-25T13:00:00.000Z"),
     });
 
     expect(decayed).toBe(true);
@@ -123,7 +123,7 @@ describe("relay-decay-cron (SW-05)", () => {
     const decayed = await persistRelayDecayIfExpired(db as unknown as D1Database, {
       objectId: BRIDGE_OBJECT,
       parentProfileId: PROFILE,
-      now: new Date("2026-06-08T11:00:00.000Z"),
+      now: new Date("2026-12-08T11:00:00.000Z"),
     });
 
     expect(decayed).toBe(false);
@@ -141,7 +141,7 @@ describe("relay-decay-cron (SW-05)", () => {
     const { decayed } = await runRelayTerritoryDecayCron(
       db as unknown as D1Database,
       { CITY_GAME_ENABLED: "1" },
-      new Date("2026-06-08T13:00:00.000Z"),
+      new Date("2026-12-25T13:00:00.000Z"),
       season
     );
 
@@ -155,7 +155,7 @@ describe("relay-decay-cron (SW-05)", () => {
     const { decayed } = await runRelayTerritoryDecayCron(
       db as unknown as D1Database,
       { CITY_GAME_ENABLED: "0" },
-      new Date("2026-06-08T13:00:00.000Z"),
+      new Date("2026-12-08T13:00:00.000Z"),
       { ...CR_SEASON_01, season_root_profile_id: PROFILE }
     );
 

@@ -65,11 +65,9 @@ export function attachSiteCodesToSeedNodes(season, nodeRows) {
     if (!entry?.code?.trim() && !mode) return row;
     return {
       ...row,
+      site_code: entry?.code?.trim() ? entry.code.trim().toUpperCase() : null,
       ...(entry?.code?.trim()
-        ? {
-            site_code: entry.code.trim().toUpperCase(),
-            contribute_epoch: entry.epoch?.trim() ?? season.season_id,
-          }
+        ? { contribute_epoch: entry.epoch?.trim() ?? season.season_id }
         : {}),
       ...(mode ? { contribute_mode: mode } : {}),
     };

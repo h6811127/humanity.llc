@@ -1,8 +1,8 @@
 import type { RevocationTargetKind } from "../db/types";
 import { requestOrigin } from "../http/resolver";
 
-/** Active scan may cache briefly at the edge; must revalidate (Phase 2 — no long SWR). */
-export const CACHE_ACTIVE = "public, max-age=30, must-revalidate";
+/** Active scan must not be browser-cached; must revalidate on every load to avoid stale ownership after capture. */
+export const CACHE_ACTIVE = "no-store";
 
 /** Revoked, expired, and other non-active scan truth must not be edge-cached. */
 export const CACHE_NO_STORE = "no-store";

@@ -16,7 +16,9 @@ const QR_B = "qr_8Yl0nQ3oR5sU7xX9zZ2bC4dE6";
 describe("cacheControlForScanKind", () => {
   it("allows short must-revalidate cache only for active scans", () => {
     expect(cacheControlForScanKind("active")).toBe(CACHE_ACTIVE);
-    expect(CACHE_ACTIVE).toContain("must-revalidate");
+    expect(CACHE_ACTIVE).toBe("no-store");
+    expect(CACHE_ACTIVE).not.toContain("max-age");
+    expect(CACHE_ACTIVE).not.toContain("must-revalidate");
     expect(CACHE_ACTIVE).not.toContain("stale-while-revalidate");
     expect(cacheControlForScanKind("qr_revoked")).toBe(CACHE_NO_STORE);
     expect(cacheControlForScanKind("card_revoked")).toBe(CACHE_NO_STORE);

@@ -171,14 +171,14 @@ describe("deriveMapNodeSnapshot", () => {
       },
       season: CR_SEASON_01,
       env: { CITY_GAME_ENABLED: "1" },
-      now: new Date("2026-06-07T12:00:00-05:00"),
+      now: new Date("2026-12-07T12:00:00-06:00"),
     });
     expect(snap?.map_mode).toBe("care_pause");
     expect(buildMapNodeChips(snap!, "open")[0]?.kind).toBe("maintenance");
   });
 
   it("omits bulletin schedule slots when care stream mutes game overlays", () => {
-    const now = new Date("2026-06-07T00:00:00-05:00");
+    const now = new Date("2026-12-07T00:00:00-06:00");
     const snap = deriveMapNodeSnapshot({
       child: {
         object_id: "obj_cr_node_01_newbo",
@@ -202,7 +202,7 @@ describe("deriveMapNodeSnapshot", () => {
   });
 
   it("matches scan compose public_state and mode for the same child", () => {
-    const now = new Date("2026-06-07T00:00:00-05:00");
+    const now = new Date("2026-12-07T00:00:00-06:00");
     const documentJson = childDocument({
       nodeId: "node_01",
       role: "relay_gate",

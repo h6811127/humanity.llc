@@ -2232,6 +2232,585 @@ a {
   color: var(--black);
 }
 
+/* Six-screen relay capture UX — faction buttons, screen states */
+.scan-game-screen {
+  margin: 0 var(--pad) 14px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: var(--hc-scan-surface-bg);
+  border: 1px solid var(--hc-scan-surface-border);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+.scan-game-screen[hidden] {
+  display: none !important;
+}
+.scan-game-screen--picker {
+  background: var(--hc-scan-surface-subtle-bg);
+}
+.scan-game-screen--capture {
+  border-color: rgba(219, 27, 67, 0.2);
+}
+.scan-game-screen--success {
+  border-color: rgba(36, 138, 61, 0.28);
+  background: linear-gradient(180deg, rgba(36, 138, 61, 0.06) 0%, rgba(36, 138, 61, 0.02) 100%);
+}
+.scan-game-screen--unavailable {
+  border-color: rgba(255, 149, 0, 0.28);
+  background: rgba(255, 149, 0, 0.06);
+}
+.scan-game-screen-eyebrow {
+  margin: 0 0 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(60, 60, 67, 0.55);
+}
+.scan-game-screen-lead {
+  margin: 0 0 12px;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--black);
+  line-height: 1.35;
+}
+.scan-game-screen-note {
+  margin: 10px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: rgba(60, 60, 67, 0.62);
+}
+.scan-game-relay-hold {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 14px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--black);
+}
+.scan-game-relay-hold-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(60, 60, 67, 0.72);
+}
+.scan-game-relay-hold-value {
+  color: var(--black);
+}
+.scan-game-faction-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin: 0 0 16px;
+}
+.scan-game-faction-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 14px 12px;
+  border: 1px solid rgba(60, 60, 67, 0.18);
+  border-radius: 14px;
+  background: var(--white);
+  color: var(--black);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+.scan-game-faction-btn:active {
+  opacity: 0.9;
+}
+.scan-game-faction-btn[data-faction="red"] {
+  border-color: rgba(219, 27, 67, 0.35);
+}
+.scan-game-faction-btn[data-faction="blue"] {
+  border-color: rgba(10, 132, 255, 0.35);
+}
+.scan-game-faction-btn[data-faction="green"] {
+  border-color: rgba(52, 199, 89, 0.35);
+}
+.scan-game-faction-btn[data-faction="yellow"] {
+  border-color: rgba(255, 193, 7, 0.35);
+}
+.scan-game-faction-btn--selected {
+  border-width: 2px;
+  box-shadow: 0 0 0 3px rgba(120, 120, 128, 0.12);
+}
+.scan-game-faction-btn--selected[data-faction="red"] {
+  background: rgba(219, 27, 67, 0.1);
+  border-color: var(--red);
+  color: var(--red);
+}
+.scan-game-faction-btn--selected[data-faction="blue"] {
+  background: rgba(10, 132, 255, 0.1);
+  border-color: #0a84ff;
+  color: #0a84ff;
+}
+.scan-game-faction-btn--selected[data-faction="green"] {
+  background: rgba(52, 199, 89, 0.1);
+  border-color: #248a3d;
+  color: #248a3d;
+}
+.scan-game-faction-btn--selected[data-faction="yellow"] {
+  background: rgba(255, 193, 7, 0.1);
+  border-color: #ffc107;
+  color: #d4a000;
+}
+
+.scan-game-faction-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 14px 16px;
+  border: 1px solid rgba(60, 60, 67, 0.18);
+  border-radius: 16px;
+  background: var(--white);
+  color: var(--black);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+}
+.scan-game-faction-card:active {
+  transform: scale(0.98);
+}
+.scan-game-faction-card-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--white);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+.scan-game-faction-card-label {
+  flex: 1;
+}
+.scan-game-faction-card--selected {
+  border-width: 2px;
+  box-shadow: 0 0 0 4px rgba(120, 120, 128, 0.1);
+}
+.scan-game-faction-card--selected .scan-game-faction-card-label {
+  font-weight: 700;
+}
+
+.scan-game-role {
+  margin: 0 0 12px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(60, 60, 67, 0.6);
+}
+
+.scan-game-tagline {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: rgba(60, 60, 67, 0.62);
+}
+
+.scan-game-season-status {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: rgba(60, 60, 67, 0.72);
+}
+
+.scan-game-header {
+  margin: 0 0 20px;
+}
+
+.scan-game-cooldown-timer {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(219, 27, 67, 0.75);
+}
+.scan-game-contribute-cta--primary {
+  display: block;
+  width: 100%;
+  min-height: 50px;
+  padding: 14px 18px;
+  border: none;
+  border-radius: 14px;
+  background: var(--red);
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.scan-game-contribute-cta--primary:active {
+  opacity: 0.88;
+}
+.scan-game-contribute-cta--primary:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* ===== Game-first relay page — Wake the City experience ===== */
+
+article[data-game-active="1"] .scan-hero-head,
+article[data-game-active="1"] .scan-game-trust-details,
+article[data-game-active="1"] .scan-hero-limit {
+  display: none !important;
+}
+
+.relay-game-primary {
+  margin: 0;
+  padding: 0;
+  background: var(--white);
+}
+
+.scan-game-eyebrow {
+  margin: 0 0 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--red);
+}
+
+.scan-game-lead {
+  margin: 0 0 16px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--black);
+}
+
+.scan-game-note {
+  margin: 12px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: rgba(60, 60, 67, 0.62);
+}
+
+.scan-game-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 20px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.scan-game-status--neutral {
+  background: rgba(60, 60, 67, 0.06);
+  border: 1px solid rgba(60, 60, 67, 0.12);
+  color: var(--black);
+}
+
+.scan-game-status--held {
+  background: rgba(219, 27, 67, 0.08);
+  border: 1px solid rgba(219, 27, 67, 0.2);
+  color: var(--red);
+}
+
+.scan-game-status-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(60, 60, 67, 0.6);
+}
+
+.scan-game-status-value {
+  color: inherit;
+}
+
+.scan-game-faction-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin: 0 0 16px;
+}
+
+.scan-game-faction-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 64px;
+  padding: 16px 12px;
+  border: 2px solid transparent;
+  border-radius: 16px;
+  background: var(--white);
+  color: var(--black);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: all 0.15s ease;
+}
+
+.scan-game-faction-btn:active {
+  transform: scale(0.98);
+}
+
+.scan-game-faction-btn[data-faction="red"] {
+  border-color: rgba(219, 27, 67, 0.3);
+}
+
+.scan-game-faction-btn[data-faction="blue"] {
+  border-color: rgba(10, 132, 255, 0.3);
+}
+
+.scan-game-faction-btn[data-faction="green"] {
+  border-color: rgba(52, 199, 89, 0.3);
+}
+
+.scan-game-faction-btn[data-faction="yellow"] {
+  border-color: rgba(255, 193, 7, 0.3);
+}
+
+.scan-game-faction-btn--selected {
+  border-width: 2px;
+}
+
+.scan-game-faction-btn--selected[data-faction="red"] {
+  background: #db1b43;
+  border-color: #db1b43;
+  color: #fff;
+}
+
+.scan-game-faction-btn--selected[data-faction="blue"] {
+  background: #0a84ff;
+  border-color: #0a84ff;
+  color: #fff;
+}
+
+.scan-game-faction-btn--selected[data-faction="green"] {
+  background: #248a3d;
+  border-color: #248a3d;
+  color: #fff;
+}
+
+.scan-game-faction-btn--selected[data-faction="yellow"] {
+  background: #ffc107;
+  border-color: #ffc107;
+  color: #000;
+}
+
+.scan-game-primary-btn {
+  display: block;
+  width: 100%;
+  min-height: 56px;
+  padding: 16px 24px;
+  border: none;
+  border-radius: 16px;
+  background: var(--red);
+  color: #fff;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: all 0.15s ease;
+  margin: 0 0 12px;
+}
+
+.scan-game-primary-btn:active {
+  transform: scale(0.98);
+  opacity: 0.9;
+}
+
+.scan-game-primary-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+  transform: none;
+}
+
+.scan-game-map-link {
+  display: inline-block;
+  padding: 10px 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(60, 60, 67, 0.72);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(60, 60, 67, 0.2);
+}
+
+.scan-game-cooldown-timer {
+  margin: 0 0 12px;
+  font-size: 13px;
+  font-weight: 700;
+  color: rgba(219, 27, 67, 0.8);
+}
+
+/* Success screen — rewarding and unmistakable */
+.scan-game-screen--success {
+  text-align: center;
+}
+
+.scan-game-success-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  margin: 0 0 24px;
+  border-radius: 50%;
+  background: rgba(36, 138, 61, 0.15);
+  color: #248a3d;
+  font-size: 34px;
+  font-weight: 800;
+}
+
+.scan-game-screen--success .scan-game-primary-btn {
+  background: #248a3d;
+}
+
+.scan-game-primary-btn--capture {
+  position: relative;
+  overflow: hidden;
+  background: var(--scan-game-faction-color, var(--red));
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+.scan-game-primary-btn--capture::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  padding: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: destination-out;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.scan-game-primary-btn--capture:active::before {
+  opacity: 1;
+}
+.scan-game-primary-btn--capture:disabled {
+  background: rgba(219, 27, 67, 0.3);
+  box-shadow: none;
+}
+
+.scan-game-capture-hint {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: rgba(60, 60, 67, 0.6);
+}
+
+/* Also update relay-game-primary section for faction cards */
+.relay-game-primary .scan-game-faction-card {
+  border: 1px solid rgba(60, 60, 67, 0.12);
+}
+.relay-game-primary .scan-game-faction-card--selected {
+  border-color: var(--scan-game-faction-color, var(--red));
+  box-shadow: 0 0 0 4px rgba(120, 120, 128, 0.08);
+}
+
+/* Game-first screen layout — immersive, full-bleed */
+.relay-game-primary .scan-game-screen {
+  margin: 0;
+  padding: 24px;
+  border-radius: 0;
+  background: var(--white);
+  border: none;
+  box-shadow: none;
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+
+.relay-game-primary .scan-game-screen-inner {
+  max-width: 390px;
+  margin: 0 auto;
+}
+
+.relay-game-primary .scan-game-screen-eyebrow,
+.relay-game-primary .scan-game-screen-lead,
+.relay-game-primary .scan-game-screen-note,
+.relay-game-primary .scan-game-relay-hold {
+  display: none !important;
+}
+
+/* Details (collapsed behind minimal link) */
+.scan-game-details {
+  margin-top: 24px;
+  border: none;
+  padding: 0;
+}
+
+.scan-game-details summary {
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(60, 60, 67, 0.55);
+  cursor: pointer;
+  list-style: none;
+  padding: 8px 0;
+}
+
+.scan-game-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.scan-game-consequence {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: rgba(60, 60, 67, 0.78);
+}
+
+/* Hide legacy onboarding styles when game-first is active */
+.relay-game-primary .scan-game-onboarding,
+.relay-game-primary .scan-game-contribute {
+  display: none !important;
+}
+
+/* Faction color theming — applied when a faction is selected or held */
+.relay-game-primary[data-faction="red"] .scan-game-eyebrow {
+  color: #db1b43;
+}
+.relay-game-primary[data-faction="blue"] .scan-game-eyebrow {
+  color: #0a84ff;
+}
+.relay-game-primary[data-faction="green"] .scan-game-eyebrow {
+  color: #248a3d;
+}
+.relay-game-primary[data-faction="yellow"] .scan-game-eyebrow {
+  color: #d4a000;
+}
+
+.relay-game-primary[data-faction] .scan-game-primary-btn {
+  background: var(--scan-game-faction-color, var(--red));
+}
+
+.relay-game-primary[data-faction="red"] .scan-game-status--held {
+  background: rgba(219, 27, 67, 0.12);
+  border-color: rgba(219, 27, 67, 0.3);
+  color: #db1b43;
+}
+.relay-game-primary[data-faction="blue"] .scan-game-status--held {
+  background: rgba(10, 132, 255, 0.12);
+  border-color: rgba(10, 132, 255, 0.3);
+  color: #0a84ff;
+}
+.relay-game-primary[data-faction="green"] .scan-game-status--held {
+  background: rgba(36, 138, 61, 0.12);
+  border-color: rgba(36, 138, 61, 0.3);
+  color: #248a3d;
+}
+.relay-game-primary[data-faction="yellow"] .scan-game-status--held {
+  background: rgba(255, 193, 7, 0.12);
+  border-color: rgba(255, 193, 7, 0.3);
+  color: #d4a000;
+}
+
 .scan-lost-item-offer {
   margin-top: 12px;
   padding-top: 12px;
@@ -4285,7 +4864,7 @@ html[data-theme="dark"] .scan-object-graph-peer-note {
     </div>
     <p class="scan-offline-banner" id="scan-offline-banner" role="status" hidden>Offline - status may be stale; refresh when connected.</p>
     <p class="scan-truth-unverified-banner" id="scan-truth-unverified-banner" role="alert" hidden></p>
-    <p class="scan-freshness-banner" id="scan-freshness-banner" role="status" hidden data-fetched-at="2026-09-11T16:09:07.427Z" data-max-age-seconds="30" data-source="resolver">This response was built by the resolver at fetch time. Cached or offline copies may be older — open the URL again for current signed state.</p>
+    <p class="scan-freshness-banner" id="scan-freshness-banner" role="status" hidden data-fetched-at="2026-11-30T22:31:15.302Z" data-max-age-seconds="0" data-source="resolver">This response was built by the resolver at fetch time. Cached or offline copies may be older — open the URL again for current signed state.</p>
     <main class="screen scan-screen">
       <div class="scan-pass-layer">
 <article class="scan-hero scan-status-panel scan-safety-header scan-live-check--pending" id="scan-safety-header" aria-label="Live check" data-profile-id="GcP3Ee17yGqMHdidhEVMYBzq" data-qr-id="qr_ws_object_graph_kit" data-ssr-scan-kind="active" data-scan-room="season" data-object-id="obj_cr_node_10_library" data-scan-active="1" data-game-contribute="1" data-game-contribute-mode="scarcity" data-season-id="cr_season_01_wake">
@@ -4297,20 +4876,29 @@ html[data-theme="dark"] .scan-object-graph-peer-note {
     </div>
   </header>
   <div class="scan-hero-body">
-    <section class="scan-game-onboarding" aria-labelledby="scan-game-onboarding-heading">
-  <p class="scan-arrive-item scan-game-onboarding-identity">Wake the city · Signal War</p>
-  <p class="scan-arrive-item scan-game-onboarding-season">Season open — follow the city board for live relay holds and clues.</p>
-  <h1 class="scan-arrive-item scan-game-onboarding-location" id="scan-game-onboarding-heading">Library witness</h1>
-  <p class="scan-arrive-item scan-game-onboarding-role">Downtown · Witness seal</p>
-  
-  <p class="scan-arrive-item scan-game-onboarding-consequence" role="note">Sunset pass witness seal</p>
-  <p class="scan-arrive-item scan-game-onboarding-next">Claim a sunset pass here, or scout the board for the next seal.</p>
-  <div class="scan-game-onboarding-actions" role="navigation" aria-label="City game next steps">
-    <a class="scan-game-onboarding-cta scan-game-onboarding-cta--primary" href="/play/cedar-rapids/map/?node=node_10">Open board</a>
-    <a class="scan-game-onboarding-cta scan-game-onboarding-cta--secondary" href="/play/cedar-rapids/#rules-prove-title">What a scan proves</a>
-  </div>
-  <p class="scan-arrive-item scan-game-privacy-tagline" role="note">No account. No GPS. No visit log.</p>
-</section>
+    <section class="scan-game relay-game-primary" aria-labelledby="scan-game-heading">
+    <div class="scan-game-header">
+      <p class="scan-arrive-item scan-game-eyebrow">Sunset pass</p>
+      <h1 id="scan-game-heading">Library witness</h1>
+      <p class="scan-arrive-item scan-game-role">Downtown · Witness seal</p>
+      <p class="scan-arrive-item scan-game-status scan-game-status--neutral" id="scan-game-relay-status">
+        <span class="scan-game-status-label">Relay hold:</span>
+        <span class="scan-game-status-value" id="scan-game-relay-hold-value">Unclaimed</span>
+      </p>
+      <p class="scan-arrive-item scan-game-tagline" role="note">No account. No GPS. No visit log.</p>
+      <p class="scan-arrive-item scan-game-season-status" role="note">Season open — follow the city board for live relay holds and clues.</p>
+      <a href="/play/cedar-rapids/map/?node=node_10" class="scan-game-map-link">Open city map</a>
+    </div>
+    
+    
+    <div id="scan-game-contribute-status-panel" hidden>
+      <p class="scan-arrive-item scan-game-contribute-status" id="scan-game-contribute-status" aria-live="polite"></p>
+    </div>
+    <details class="scan-game-details">
+      <summary>Signed object details</summary>
+      
+    </details>
+  </section>
     <details open class="scan-game-state-details">
   <summary class="scan-game-state-summary">Live object details</summary>
   <div class="scan-game-state-panel">
@@ -4351,7 +4939,7 @@ html[data-theme="dark"] .scan-object-graph-peer-note {
   </p>
   
   <label class="scan-game-contribute-field-label" for="scan-game-contribute-code">Site code</label>
-  <input class="scan-game-contribute-input" id="scan-game-contribute-code" name="site_code" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32" placeholder="CR-WITNS-4P" />
+  <input class="scan-game-contribute-input" id="scan-game-contribute-code" name="site_code" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32" placeholder="From backing card" />
   <button type="button" class="scan-game-contribute-cta" id="scan-game-contribute-submit">Claim sunset pass</button>
   <div class="scan-game-contribute-status-panel" id="scan-game-contribute-status-panel" hidden>
     <p class="scan-game-contribute-status" id="scan-game-contribute-status" aria-live="polite"></p>
@@ -4650,7 +5238,7 @@ html[data-theme="dark"] .scan-object-graph-peer-note {
   <script type="module" src="https://humanity.llc/js/scan-actor-band.mjs?v=3"></script>
   
   <script type="module" src="https://humanity.llc/js/scan-merch-funnel.mjs?v=2"></script>
-  <script type="module" src="https://humanity.llc/js/scan-game-contribute.mjs?v=3"></script>
+  <script type="module" src="https://humanity.llc/js/scan-game-contribute.mjs?v=4"></script>
   
   
   

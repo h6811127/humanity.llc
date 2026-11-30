@@ -82,7 +82,7 @@ describe("city-game map snapshot core", () => {
     expect(html).toContain('data-node-id="node_04"');
     expect(html).toContain("city-game-map-node-live");
     expect(html).toContain("Open in Maps");
-    expect(html).toContain("city-game-map-pin--next");
+    expect(html).toContain("city-game-map-leaflet");
   });
 
   it("formats launch collective line from chip value", () => {

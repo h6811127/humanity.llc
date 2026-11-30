@@ -129,7 +129,13 @@ export async function handlePostLiveControlChallenge(
   }
 
   const ctx = await loadScanContext(db, profileId, qrId);
-  const vm = buildScanViewModel(profileId, qrId, ctx, requestOrigin(request));
+  const vm = buildScanViewModel(profileId, qrId, ctx, requestOrigin(request), undefined, {
+    env: {
+      CITY_GAME_ENABLED: opts?.env?.CITY_GAME_ENABLED,
+      CITY_GAME_LOCAL_PLAY_OPEN: opts?.env?.CITY_GAME_LOCAL_PLAY_OPEN,
+      CITY_GAME_OPERATOR_DIGITAL_PLAY: opts?.env?.CITY_GAME_OPERATOR_DIGITAL_PLAY,
+    },
+  });
   if (vm.kind !== "active") {
     return errorResponse(
       "LIVE_CONTROL_UNAVAILABLE",

@@ -26,8 +26,10 @@
       })();
     </script>
     <link rel="icon" href="/assets/red_qr_transparent_bg.png" type="image/png" />
-    <link rel="stylesheet" href="/styles.css?v=164" />
+    <link rel="stylesheet" href="/styles.css?v=166" />
     <link rel="stylesheet" href="/css/theme-dark.css?v=38" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="/vendor/maplibre-gl-4.7.1.css" />
   </head>
   <body class="city-game-map-page">
     <div class="page">
@@ -37,61 +39,207 @@
           <span>humanity.llc</span>
         </a>
         <a class="top-create" href="/create/">Create</a>
-      </header>
-
-      <main class="screen screen-landing">
         <nav class="player-flow-breadcrumb" aria-label="You are here">
           <a href="/">Home</a><span class="player-flow-breadcrumb-sep" aria-hidden="true"> · </span>
           <a href="/play/season/">Public networks</a><span class="player-flow-breadcrumb-sep" aria-hidden="true"> · </span>
           <span aria-current="page">Wake the city board</span>
         </nav>
-        <section class="hero hero-compact city-game-map-page-hero">
-          <p class="hero-eyebrow">Cedar Rapids, Iowa</p>
-          <h1 id="city-state-title">Wake the city</h1>
-          <p class="hero-lead city-game-map-page-lead">A read-only weekend board — see which places are active, then scan stickers for live details.</p>
-          <p class="hero-line hero-line-sub">
-            <a href="/play/cedar-rapids/#rules-start-title">How this network works</a>
-          </p>
-        </section>
+      </header>
 
-        <div class="research-live-banner hc-notice hc-notice--info city-game-map-season-chip" role="note" data-city-game-season-banner data-season-json="/data/city-game-cr-season-01.json" data-banner-variant="map">
-  <p>
-    <strong data-city-game-season-banner-label>Season window</strong><span data-city-game-season-banner-dates> Opens June 6 at 6 PM · Ends Sept 1 at 10 PM</span>
-  </p>
-  <p data-city-game-season-banner-body hidden></p>
-</div>
+      <!-- Game-first HUD — top-anchored overlay (like a real mobile game), not full-screen. -->
+      <div class="city-game-hud" id="city-game-hud" aria-label="Game HUD">
+        <div class="city-game-hud__bar">
+          <a class="city-game-hud__brand" href="/">
+            <span class="city-game-hud__mark" aria-hidden="true"></span>
+            <span>Wake the City</span>
+          </a>
+          <button class="city-game-hud__menu" aria-label="Menu" aria-expanded="false" data-city-game-hud-menu>
+            <span class="city-game-hud__menu-lines" aria-hidden="true"></span>
+          </button>
+        </div>
 
-        <section
-          class="idea-section city-game-map-section"
-          id="city-state"
-          aria-labelledby="city-state-title"
-        >
-          <div id="city-game-map-first-visit-mount" class="city-game-map-first-visit-mount" hidden></div>
-          <div id="city-game-map-root" class="city-game-map-root" data-season-id="cr_season_01_wake">
-            <noscript>
-              <p class="city-game-map-error">
-                City board needs JavaScript. Open
-                <a href="/data/city-game-cr-season-01.json">season data</a>
-                or scan any game sticker for live state.
-              </p>
-            </noscript>
-            <p class="city-game-map-loading" aria-live="polite">Loading city board…</p>
+        <div class="city-game-hud__season" data-city-game-season-hud>
+          <span class="city-game-hud__season-dot" aria-hidden="true"></span>
+          <span class="city-game-hud__season-text">Season 1 · Wake the City</span>
+          <span class="city-game-hud__season-window">Opens Dec 1 · 6 PM CT</span>
+        </div>
+
+        <div class="city-game-hud__factions" aria-label="Faction standings">
+          <span class="city-game-hud__factions-label">Factions</span>
+          <div class="city-game-hud__faction-list">
+            <span class="city-game-hud__faction city-game-hud__faction--red" data-faction="red">
+              <span class="city-game-hud__faction-dot"></span><span>Red</span><span class="city-game-hud__faction-score">—</span>
+            </span>
+            <span class="city-game-hud__faction city-game-hud__faction--blue" data-faction="blue">
+              <span class="city-game-hud__faction-dot"></span><span>Blue</span><span class="city-game-hud__faction-score">—</span>
+            </span>
+            <span class="city-game-hud__faction city-game-hud__faction--green" data-faction="green">
+              <span class="city-game-hud__faction-dot"></span><span>Green</span><span class="city-game-hud__faction-score">—</span>
+            </span>
+            <span class="city-game-hud__faction city-game-hud__faction--yellow" data-faction="yellow">
+              <span class="city-game-hud__faction-dot"></span><span>Yellow</span><span class="city-game-hud__faction-score">—</span>
+            </span>
           </div>
-        </section>
+          <span class="city-game-hud__factions-note">Standings open when play begins.</span>
+        </div>
 
-        <p class="idea-footnote city-game-map-page-footnote">
-          <a href="/discover/cedar-rapids-iowa/">Browse places near me</a>
-          ·
-          <a href="/play/cedar-rapids/#rules-start-title">How this network works</a>
-          ·
-          <a href="/play/cedar-rapids/#rules-privacy-title">Privacy &amp; mechanics</a>
-          ·
-          <a href="/play/season/">All public networks</a>
-          ·
-          <a href="/data-policy.html">Data policy</a>
-        </p>
+        <div class="city-game-hud__objective" id="city-game-hud-objective">
+          <button class="city-game-hud__mission-bar" aria-expanded="false" aria-controls="city-game-hud-objective-body" data-city-game-hud-mission>
+            <span class="city-game-hud__mission-kicker">YOUR MISSION</span>
+            <span class="city-game-hud__mission-text">Join → Capture → Control</span>
+            <span class="city-game-hud__mission-arrow" aria-hidden="true">▾</span>
+          </button>
+          <div class="city-game-hud__objective-body-wrap" id="city-game-hud-objective-body" hidden>
+            <span class="city-game-hud__objective-kicker">Objective</span>
+            <h2 class="city-game-hud__objective-title">Join a faction · Capture relays · Control Cedar Rapids</h2>
+            <p class="city-game-hud__objective-body">Season 1 opens December 1 at 6 PM Central. Scan any sticker for live relay state.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game menu — hidden by default, opened from the HUD menu button. -->
+      <div class="city-game-menu" id="city-game-menu" hidden aria-label="Game menu">
+        <button class="city-game-menu__close" data-city-game-hud-menu-close>Close</button>
+        <nav class="city-game-menu__list">
+          <button class="city-game-menu__item city-game-menu__item--section" data-city-game-section="city-game-map-live-state" type="button">City Status</button>
+          <button class="city-game-menu__item city-game-menu__item--section" data-city-game-section="city-game-map-routes-strip" type="button">Routes</button>
+          <button class="city-game-menu__item city-game-menu__item--section" data-city-game-section="city-game-map-places" type="button">Places</button>
+          <a class="city-game-menu__item" href="/play/cedar-rapids/#rules-start-title">How this network works</a>
+          <a class="city-game-menu__item" href="/play/cedar-rapids/#rules-privacy-title">Privacy &amp; mechanics</a>
+          <a class="city-game-menu__item" href="/discover/cedar-rapids-iowa/">Browse places near me</a>
+          <a class="city-game-menu__item" href="/play/season/">All public networks</a>
+          <a class="city-game-menu__item" href="/data-policy.html">Data policy</a>
+        </nav>
+      </div>
+
+      <main class="screen screen-landing">
+        <div id="city-game-map-first-visit-mount" class="city-game-map-first-visit-mount" hidden></div>
+        <div id="city-game-map-root" class="city-game-map-root" data-season-id="cr_season_01_wake">
+          <noscript>
+            <p class="city-game-map-error">
+              City board needs JavaScript. Open
+              <a href="/data/city-game-cr-season-01.json">season data</a>
+              or scan any game sticker for live state.
+            </p>
+          </noscript>
+          <p class="city-game-map-loading" aria-live="polite">Loading city board…</p>
+        </div>
       </main>
     </div>
     <script type="module" src="/js/city-game-map-page.mjs?v=5"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="/vendor/maplibre-gl-4.7.1.js"></script>
+    <script src="/vendor/maplibre-gl-leaflet-0.1.4.js"></script>
+    <script>
+      // Game menu toggle — opens/closes the HUD menu panel.
+      (function () {
+        const menuBtn = document.querySelector("[data-city-game-hud-menu]");
+        const menuClose = document.querySelector("[data-city-game-hud-menu-close]");
+        const menuPanel = document.querySelector("#city-game-menu");
+        if (!menuBtn || !menuClose || !menuPanel) return;
+        function openMenu() {
+          menuPanel.hidden = false;
+          menuBtn.setAttribute("aria-expanded", "true");
+        }
+        function closeMenu() {
+          menuPanel.hidden = true;
+          menuBtn.setAttribute("aria-expanded", "false");
+        }
+        menuBtn.addEventListener("click", openMenu);
+        menuClose.addEventListener("click", closeMenu);
+        // Tap outside menu to close
+        menuPanel.addEventListener("click", (event) => {
+          if (event.target === menuPanel || event.target.closest("[data-city-game-hud-menu-close]")) closeMenu();
+        });
+      })();
+
+    // Collapsible mission bar — expand/collapse objective details.
+    (function () {
+      const bar = document.querySelector("[data-city-game-hud-mission]");
+      const body = document.getElementById("city-game-hud-objective-body");
+      if (!bar || !body) return;
+      bar.addEventListener("click", () => {
+        const expanded = bar.getAttribute("aria-expanded") === "true";
+        bar.setAttribute("aria-expanded", String(!expanded));
+        body.hidden = expanded;
+      });
+    })();
+
+    // Game info sections — open existing board content as overlays over the map.
+    (function () {
+      const boardRoot = document.getElementById("city-game-map-root");
+      if (!(boardRoot instanceof HTMLElement)) return;
+
+      // Section buttons live in the HUD menu, not in the board root.
+      const sectionButtons = document.querySelectorAll("[data-city-game-section]");
+      if (!sectionButtons.length) return;
+
+      function closeSection() {
+        const open = boardRoot.querySelector(".city-game-map-section--open");
+        if (open instanceof HTMLElement) {
+          open.classList.remove("city-game-map-section--open");
+          open.classList.add("city-game-map-section--hidden");
+          const btn = open.querySelector(".city-game-map-section__close");
+          if (btn instanceof HTMLElement) btn.remove();
+        }
+        const hud = document.querySelector(".city-game-hud");
+        if (hud) hud.style.display = "";
+        document.documentElement.classList.remove("city-game-map-section-view");
+      }
+
+      for (const btn of sectionButtons) {
+        btn.addEventListener("click", (event) => {
+          event.stopPropagation();
+          // Close any existing section first.
+          closeSection();
+          // Close the HUD menu so the overlay is the topmost layer.
+          const menuPanel = document.querySelector("#city-game-menu");
+          const menuBtn = document.querySelector("[data-city-game-hud-menu]");
+          if (menuPanel) menuPanel.hidden = true;
+          if (menuBtn) menuBtn.setAttribute("aria-expanded", "false");
+          const hud = document.querySelector(".city-game-hud");
+          if (hud) hud.style.display = "none";
+          document.documentElement.classList.add("city-game-map-section-view");
+          const sectionId = btn.getAttribute("data-city-game-section");
+          if (!sectionId) return;
+          const section = boardRoot.querySelector("#" + CSS.escape(sectionId));
+          if (!(section instanceof HTMLElement)) return;
+          section.classList.remove("city-game-map-section--hidden");
+          section.classList.add("city-game-map-section--open");
+
+          const closeBtn = document.createElement("button");
+          closeBtn.type = "button";
+          closeBtn.className = "city-game-map-section__close";
+          closeBtn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>';
+          closeBtn.setAttribute("aria-label", "Close");
+          closeBtn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            closeSection();
+          });
+          section.insertAdjacentElement("afterbegin", closeBtn);
+        });
+      }
+
+      // Close overlay when tapping the backdrop (outside content)
+      boardRoot.addEventListener("click", (event) => {
+        const open = boardRoot.querySelector(".city-game-map-section--open");
+        if (!(open instanceof HTMLElement)) return;
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        if (target === open || open.contains(target)) return;
+        if (target.closest(".city-game-map-section__close")) return;
+        const rect = open.getBoundingClientRect();
+        if (
+          event.clientX < rect.left ||
+          event.clientX > rect.right ||
+          event.clientY < rect.top ||
+          event.clientY > rect.bottom
+        ) {
+          return;
+        }
+        closeSection();
+      });
+    })();
+    </script>
   </body>
 </html>
