@@ -344,6 +344,11 @@
         position:static;max-width:none;width:100%;left:auto;transform:none;z-index:50;
         top:auto;
       }
+      /* Keep the in-flow header's status overlays above the marketing content. */
+      body.device-status-load-error-visible #top-chrome.top-chrome--float,
+      body.device-glance-popover-open #top-chrome.top-chrome--float{
+        position:relative;z-index:60;
+      }
       #top-chrome .top-chrome-bar--minimal{
         justify-content:space-between;align-items:center;
         padding:10px var(--hp-gutter-desktop) 6px;
@@ -456,6 +461,26 @@
                 aria-controls="device-hub-glance-popover device-hub"
               >
                 <span class="pass-dot shell-status-dot" id="brand-status-dot"></span>
+              </button>
+              <div
+                class="brand-status-popover device-hub-glance-popover"
+                id="device-hub-glance-popover"
+                role="dialog"
+                aria-label="My objects and notices on this device"
+                hidden
+              >
+                <ul class="device-hub-glance-list device-boot-gated" id="device-hub-glance-list"></ul>
+                <a class="device-hub-glance-help brand-status-sheet-link" href="mailto:info@humanity.llc">
+                  <span class="list-icon list-icon-tone-red" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                  </span>
+                  <span class="device-hub-glance-help-text">info@humanity.llc</span>
+                  <span class="list-chevron" aria-hidden="true">&rsaquo;</span>
+                </a>
+              </div>
+              <button type="button" class="shell-notif-badge" id="shell-notif-badge" hidden aria-label="Notifications">
+                <span class="shell-notif-badge-ring" aria-hidden="true"></span>
+                <span class="shell-notif-badge-count" id="shell-notif-badge-count">0</span>
               </button>
               <button
                 type="button"
