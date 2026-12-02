@@ -48,3 +48,41 @@ test("Wake the City renders the approved fullscreen map and controls", async ({ 
   await expect(sheet).toBeVisible();
   await expect(sheet).toHaveCSS("position", "fixed");
 });
+
+test("live snapshots update HUD and reveal only server-visible relay pins without reload", async ({ page }) => {
+  const window = "**/.well-known/hc/v1/seasons/*/snapshot";
+  let faction = "blue";
+  let includeRelay = true;
+  await page.route(window, route => route.fulfill({ json: {
+    season_id: "cr_season_01_wake",
+    window_phase: "open",
+    generated_at: new Date().toISOString(),
+    map_visibility: "fog_of_war",
+    signal_war: { faction_network_points: { red: faction === "red" ? 10 : 0, blue: faction === "blue" ? 10 : 0, green: 0, yellow: 0 } },
+    nodes: includeRelay ? [{ node_id: "node_05", role: "relay_gate", lifecycle: "active", chips: [{ kind: "faction", label: "Hold", value: `${faction} team` }, { kind: "faction", label: "Controller", value: "Neutral" }] }] : [],
+  } }));
+  await page.goto("/play/cedar-rapids/map/");
+  const marker = page.locator(".city-game-map-marker").filter({ has: page.locator(".city-game-map-marker-node-id", { hasText: /^node_05$/ }) });
+  const score = (name: string) => page.locator(`#city-game-hud [data-faction=${name}] .city-game-hud__faction-score`);
+  await expect(page.locator(".city-game-hud__season-window")).toHaveText("Season open");
+  await expect(score("blue")).toHaveText("10");
+  await expect(marker).toHaveClass(/faction-blue/);
+  const chips = page.locator('.city-game-map-node-row[data-node-id="node_05"] [data-node-chips]');
+  await expect(chips).toContainText("blue team");
+  await expect(chips).not.toContainText("Neutral");
+  await expect(page.locator(".city-game-map-marker-node-id", { hasText: /^node_01$/ })).toHaveCount(0);
+
+  const refresh = () => page.evaluate(async () => {
+    const url = "/js/city-game-map-snapshot.mjs?v=2";
+    const { refreshCityGameMapSnapshot } = await import(url);
+    await refreshCityGameMapSnapshot(document.querySelector(".city-game-map-board"), "cr_season_01_wake");
+  });
+  faction = "red";
+  await refresh();
+  await expect(score("red")).toHaveText("10");
+  await expect(score("blue")).toHaveText("0");
+  await expect(marker).toHaveClass(/faction-red/);
+  includeRelay = false;
+  await refresh();
+  await expect(marker).toHaveCount(0);
+});

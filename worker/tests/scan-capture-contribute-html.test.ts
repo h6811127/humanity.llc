@@ -104,10 +104,10 @@ describe("capture/reinforce contribute HTML ↔ client contract", () => {
       expect(html).toContain('data-season-id="cr_season_01_wake"');
 
       // Client: faction buttons (visual, not dropdown)
-      expect(html).toContain('.scan-game-faction-btn[data-faction="red"]');
-      expect(html).toContain('.scan-game-faction-btn[data-faction="blue"]');
-      expect(html).toContain('.scan-game-faction-btn[data-faction="green"]');
-      expect(html).toContain('.scan-game-faction-btn[data-faction="yellow"]');
+      expect(html).toContain(".relay-game-primary .scan-game-faction-card");
+      for (const faction of ["red", "blue", "green", "yellow"]) {
+        expect(html).toContain(`class="scan-game-faction-card" data-faction="${faction}"`);
+      }
 
       // No manual site-code input
       expect(html).not.toContain('name="site_code"');

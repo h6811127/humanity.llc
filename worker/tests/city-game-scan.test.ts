@@ -368,7 +368,7 @@ describe("city game scan view", () => {
     expect(html).toContain("Contribute to quorum");
     expect(html).toContain("First scan here?");
     expect(html).toContain("not your personal score");
-    expect(html).toContain("scan-game-contribute.mjs?v=4");
+    expect(html).toContain("scan-game-contribute.mjs?v=5");
     expect(html).toContain('placeholder="From backing card"');
   });
 
@@ -598,7 +598,7 @@ describe("city game scan view", () => {
     expect(htmlOpen).toContain('data-game-contribute-mode="scarcity"');
     expect(htmlOpen).toContain('data-season-id="cr_season_01_wake"');
     expect(htmlOpen).toContain('placeholder="From backing card"');
-    expect(htmlOpen).toContain("scan-game-contribute.mjs?v=4");
+    expect(htmlOpen).toContain("scan-game-contribute.mjs?v=5");
 
     const vmClosed = buildScanViewModel(
       PROFILE,
@@ -659,7 +659,7 @@ describe("city game scan view", () => {
       headers: { Host: "127.0.0.1:8787" },
     });
     const html = await renderScanPage(vm, "https://humanity.llc", undefined, localRequest);
-    expect(html).toContain("http://127.0.0.1:8788/js/scan-game-contribute.mjs?v=4");
+    expect(html).toContain("http://127.0.0.1:8788/js/scan-game-contribute.mjs?v=5");
     expect(html).not.toContain("https://humanity.llc/js/scan-game-contribute.mjs");
   });
 
@@ -696,7 +696,7 @@ describe("city game scan view", () => {
       SCAN_PAGES_JS_ORIGIN: "http://127.0.0.1:8788",
       SCAN_RESOLVER_ORIGIN: "http://127.0.0.1:8787",
     });
-    expect(html).toContain("http://127.0.0.1:8788/js/scan-game-contribute.mjs?v=4");
+    expect(html).toContain("http://127.0.0.1:8788/js/scan-game-contribute.mjs?v=5");
     expect(html).toContain('href="http://127.0.0.1:8787/');
     expect(html).not.toContain("https://humanity.llc/js/scan-game-contribute.mjs");
   });

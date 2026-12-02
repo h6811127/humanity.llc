@@ -188,6 +188,9 @@ test.describe("City Game Relay Capture UX (real Worker-backed)", () => {
     await captureScreenshot(page, "1-faction-picker-no-pledge");
 
     await expect(page.locator("#scan-game-faction-picker")).toBeVisible();
+    await expect(page.locator("#scan-game-faction-picker .scan-game-faction-grid")).toHaveCSS("display", "grid");
+    await expect(page.locator("#scan-game-faction-picker [data-faction=blue]")).toHaveCSS("min-height", "52px");
+    await expect(page.locator("#scan-game-faction-picker [data-faction=blue] .scan-game-faction-card-dot")).toHaveCSS("background-color", "rgb(10, 132, 255)");
     await expect(page.locator("#scan-game-capture-screen")).toBeHidden();
     await expect(
       page.locator("#scan-game-faction-picker .scan-game-faction-card[data-faction='blue']")
@@ -542,6 +545,8 @@ test.describe("City Game Relay Capture UX (real Worker-backed)", () => {
     expect(body.held_by_faction).toBe("blue");
     expect(body.contribute_mode).toBe("capture");
     await captureScreenshot(page, "fresh-enrollment-captured-blue");
+    await expect(page.locator("#scan-game-success-heading")).toHaveText("Relay secured");
+    await expect(page.locator("#scan-game-success-message")).toBeInViewport();
     await expect(page.locator("#scan-game-relay-hold-value")).toHaveText(
       /Blue team/
     );
@@ -575,15 +580,19 @@ test.describe("City Game Relay Capture UX (real Worker-backed)", () => {
       /* Rival red in an independent context — cooldown must reject. */
       await registerPlayerCredential(pB, "red");
       await getScanPage(pB);
-      const rival = await relayContribute(pB, {
-        qr_id: TEST_QR_ID,
-        action: "capture",
-        faction: "red",
-      });
+      await goThroughFactionPicker(pB, "red");
+      const [rival] = await Promise.all([
+        waitForContributeResponse(pB, r => r.url().includes("/game-contribute")),
+        pB.locator("#scan-game-capture-submit").click(),
+      ]);
       expect(rival.status()).toBe(429);
       const rivalBody = await rival.json();
       expect(rivalBody.error).toBe("RELAY_COOLDOWN");
       expect(rivalBody.cooldown_until).toBeTruthy();
+      await expect(pB.locator("#scan-game-contribute-status")).toBeInViewport();
+      await expect(pB.locator("#scan-game-contribute-status")).toHaveText("Capture blocked by relay cooldown.");
+      await expect(pB.locator("#scan-game-cooldown-timer")).toContainText("Capture available in");
+      await expect(pB.locator("#scan-game-success-screen")).toBeHidden();
       await captureScreenshot(pB, "rival-cooldown-rejected-red");
 
       /* Expire the Blue hold, then Red recaptures in context B. */

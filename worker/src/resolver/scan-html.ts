@@ -383,10 +383,10 @@ function renderGameNodeOnboardingBand(
       <div class="scan-game-screen-inner">
         <p class="scan-game-eyebrow">Wake the City · Signal War</p>
         <h1 id="scan-game-picker-heading">Choose your faction</h1>
-        <p class="scan-game-lead">Pick a team for Signal War on this device only.</p>
+        <p class="scan-game-lead">Pick a team, then capture this relay to help your faction control the city.</p>
         <div class="scan-game-faction-grid">${factionCards}</div>
-        <button type="button" class="scan-game-primary-btn" id="scan-game-faction-save" disabled>Save faction</button>
-        <p class="scan-game-note">Choice saved locally — not on the server.</p>
+        <button type="button" class="scan-game-primary-btn" id="scan-game-faction-save" disabled>Join faction</button>
+        <p class="scan-game-note">No account needed. This device remembers your faction.</p>
       </div>
     </div>`;
 
@@ -406,8 +406,8 @@ function renderGameNodeOnboardingBand(
     <div id="scan-game-success-screen" class="scan-game-screen scan-game-screen--success" hidden aria-labelledby="scan-game-success-heading">
       <div class="scan-game-screen-inner">
         <span class="scan-game-success-badge">✓</span>
-        <h1 id="scan-game-success-heading">Relay secured</h1>
-        <p class="scan-game-lead" id="scan-game-success-message">Your faction now holds this relay.</p>
+        <h1 id="scan-game-success-heading" tabindex="-1">Relay secured</h1>
+        <p class="scan-game-lead" id="scan-game-success-message"></p>
         <a href="${escapeHtml(boardPath)}" class="scan-game-primary-btn" id="scan-game-return-to-city-map">Open city map</a>
       </div>
     </div>`;
@@ -422,7 +422,7 @@ function renderGameNodeOnboardingBand(
     </div>`;
 
   const statusPanel = `
-    <div id="scan-game-contribute-status-panel" hidden>
+    <div class="scan-game-contribute-status-panel" id="scan-game-contribute-status-panel" hidden>
       <p class="scan-game-contribute-status" id="scan-game-contribute-status" aria-live="polite"></p>
     </div>`;
 
@@ -1892,7 +1892,7 @@ function renderScanGameContributeScript(
     return "";
   }
   const assetOrigin = pagesJsOrigin(origin, request, originEnv);
-  const mod = JSON.stringify(`${assetOrigin}/js/scan-game-contribute.mjs?v=4`);
+  const mod = JSON.stringify(`${assetOrigin}/js/scan-game-contribute.mjs?v=5`);
   return `<script type="module" src=${mod}></script>`;
 }
 

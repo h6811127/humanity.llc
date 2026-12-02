@@ -9,7 +9,7 @@ import {
   markSnapshotStale,
   renderTickerHeadlines,
   seasonSnapshotUrl,
-} from "./city-game-map-snapshot-core.mjs";
+} from "./city-game-map-snapshot-core.mjs?v=2";
 
 const FALLBACK_LINE =
   "City state board unavailable — scan game stickers for live object truth.";
@@ -39,6 +39,8 @@ export async function refreshCityGameMapSnapshot(boardRoot, seasonId) {
       renderTickerHeadlines(tickerList, [FALLBACK_LINE]);
     }
     markSnapshotStale(syncEl);
+    const standings = boardRoot.ownerDocument?.querySelector("#city-game-hud .city-game-hud__factions-note");
+    if (standings) standings.textContent = boardRoot.dataset.snapshotLoaded ? "Standings could not refresh" : "Standings unavailable";
     return null;
   }
 }

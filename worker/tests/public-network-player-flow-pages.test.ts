@@ -72,7 +72,7 @@ describe("public network player flow pages (shell regression)", () => {
     expect(map).toContain("Wake the city board");
     expect(map).toContain('id="city-game-map-first-visit-mount"');
     expect(map).toContain('id="city-game-map-root"');
-    expect(map).toContain("city-game-map-page.mjs?v=5");
+    expect(map).toContain("city-game-map-page.mjs?v=6");
     expect(map).toContain('href="/play/cedar-rapids/#rules-start-title"');
     expect(map).toContain('href="/play/cedar-rapids/#rules-privacy-title"');
     expect(map).toContain(`href="${PUBLIC_NETWORKS_CATALOG_PATH}"`);

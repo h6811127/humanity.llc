@@ -125,23 +125,15 @@ function formatCooldown(ms) {
 
 function updateCooldownTimer(cooldownUntilIso) {
   const timerEl = document.getElementById("scan-game-cooldown-timer");
-  const submit = document.getElementById("scan-game-capture-submit");
   const remaining = cooldownRemainingMs(cooldownUntilIso);
   if (remaining <= 0) {
     if (timerEl) timerEl.hidden = true;
-    if (submit instanceof HTMLButtonElement) submit.disabled = false;
-    setStatus("", "neutral");
     return false;
   }
   if (timerEl) {
     timerEl.hidden = false;
-    timerEl.textContent = `Relay cooldown: ${formatCooldown(remaining)}`;
+    timerEl.textContent = `Capture available in ${formatCooldown(remaining)}. The holding faction can still reinforce.`;
   }
-  if (submit instanceof HTMLButtonElement) {
-    /* Server enforces cooldown (capture blocked, reinforce allowed). Do not disable client-side. */
-    submit.disabled = false;
-  }
-  setStatus(`Relay in cooldown — reinforce extends hold; capture retries after ${formatCooldown(remaining)}.`, "waiting");
   return true;
 }
 
@@ -150,6 +142,10 @@ function startCooldownCountdown(cooldownUntilIso) {
   const interval = setInterval(() => {
     if (!updateCooldownTimer(cooldownUntilIso)) {
       clearInterval(interval);
+      const status = document.getElementById("scan-game-contribute-status");
+      if (status?.textContent === "Capture blocked by relay cooldown.") {
+        setStatus("Cooldown ended. You can try capturing again.");
+      }
     }
   }, 1000);
   return interval;
@@ -162,6 +158,9 @@ function updateRelayHoldDisplay(data) {
   if (!el) return;
   const faction = data.held_by_faction;
   const until = data.held_until;
+  const screen = document.getElementById("scan-game-capture-screen");
+  if (screen) screen.dataset.relayHold = faction ?? "neutral";
+  updateSubmitButtonForFaction(selectedFaction(), faction);
   if (!faction) {
     el.textContent = "Unclaimed";
     return;
@@ -179,7 +178,12 @@ function showScreen(screenId) {
   const screens = document.querySelectorAll(".scan-game-screen");
   screens.forEach((s) => s.setAttribute("hidden", ""));
   const target = document.getElementById(screenId);
-  if (target) target.removeAttribute("hidden");
+  if (target) {
+    target.removeAttribute("hidden");
+    const panel = document.getElementById("scan-game-contribute-status-panel");
+    const action = target.querySelector(".scan-game-primary-btn");
+    if (panel && action) action.before(panel);
+  }
 }
 
 function readScarcityCeilingStorage() {
@@ -249,10 +253,9 @@ function finishScarcityContribute(data) {
 
 function highlightFactionButton(faction) {
   document.querySelectorAll(".scan-game-faction-card").forEach((btn) => {
-    btn.classList.remove("scan-game-faction-card--selected");
-    if (btn.dataset.faction === faction) {
-      btn.classList.add("scan-game-faction-card--selected");
-    }
+    const selected = btn.dataset.faction === faction;
+    btn.classList.toggle("scan-game-faction-card--selected", selected);
+    btn.setAttribute("aria-pressed", String(selected));
   });
 }
 
@@ -320,8 +323,12 @@ async function submitContribute(relayAction = "capture") {
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       if (res.status === 429 && data.cooldown_until) {
+        updateRelayHoldDisplay(data);
         if (cooldownInterval) clearInterval(cooldownInterval);
         cooldownInterval = startCooldownCountdown(data.cooldown_until);
+        setStatus("Capture blocked by relay cooldown.", "error");
+        document.getElementById("scan-game-cooldown-timer")?.scrollIntoView({ block: "nearest" });
+        if (submit instanceof HTMLButtonElement) submit.disabled = false;
         return;
       }
       setStatus(
@@ -347,17 +354,22 @@ async function submitContribute(relayAction = "capture") {
           ? `${String(data.held_by_faction).charAt(0).toUpperCase()}${String(data.held_by_faction).slice(1)} team`
           : "Unclaimed";
       const msgEl = document.getElementById("scan-game-success-message");
+      const heading = document.getElementById("scan-game-success-heading");
+      if (heading) {
+        heading.textContent = data.relay_compromised ? "Relay compromised" : data.idempotent ? "Relay already held" : data.contribute_mode === "reinforce" ? "Relay reinforced" : "Relay secured";
+      }
+      const badge = document.querySelector("#scan-game-success-screen .scan-game-success-badge");
+      if (badge instanceof HTMLElement) badge.hidden = Boolean(data.relay_compromised);
       if (msgEl) {
         msgEl.textContent = data.relay_compromised
-          ? `${factionLabel} now holds this relay — relay compromised from overuse.`
-          : `${factionLabel} now holds this relay.`;
+          ? "The relay is unavailable after overuse. Check City Status for another objective."
+          : data.idempotent ? `${factionLabel} already holds this relay. The hold did not change.`
+            : data.contribute_mode === "reinforce" ? `${factionLabel} still holds this relay. The hold was reinforced.`
+              : `${factionLabel} now holds this relay.`;
       }
-      setStatus(
-        data.relay_compromised
-          ? `${factionLabel} — relay compromised from overuse.`
-          : `${factionLabel} now holds this relay.`,
-        data.relay_compromised ? "error" : "success"
-      );
+      setStatus("", "neutral");
+      heading?.focus();
+      heading?.scrollIntoView({ block: "center" });
       if (submit instanceof HTMLButtonElement) submit.disabled = false;
       return;
     }

@@ -581,8 +581,12 @@ export function applySnapshotToMapBoard(boardRoot, snapshot) {
 
     const chipsEl = row.querySelector("[data-node-chips]");
     if (chipsEl instanceof HTMLElement) {
-      if (Array.isArray(snap?.chips) && snap.chips.length) {
-        chipsEl.innerHTML = buildNodeChipsHtml(snap.chips);
+      const chips = Array.isArray(snap?.chips) ? snap.chips.filter(chip =>
+        // A scheduled bulletin controller is fiction, not a live relay hold.
+        !(role === "relay_gate" && chip?.label === "Controller")
+      ) : [];
+      if (chips.length) {
+        chipsEl.innerHTML = buildNodeChipsHtml(chips);
         chipsEl.hidden = false;
       } else {
         chipsEl.innerHTML = "";
@@ -719,6 +723,28 @@ export function signalWarSummaryLines(snapshot) {
  * @param {Record<string, unknown>} snapshot
  */
 export function applySignalWarFromSnapshot(boardRoot, snapshot) {
+  const hud = boardRoot.ownerDocument?.getElementById("city-game-hud");
+  if (hud) {
+    const phase = snapshot.window_phase;
+    const points = snapshot.signal_war?.faction_network_points;
+    const season = hud.querySelector(".city-game-hud__season-window");
+    const mission = hud.querySelector(".city-game-hud__objective-body");
+    const note = hud.querySelector(".city-game-hud__factions-note");
+    const phases = { open: "Season open", after: "Season ended", inactive: "Season inactive", unset: "Season schedule unavailable" };
+    if (season && Object.hasOwn(phases, phase)) season.textContent = phases[phase];
+    if (mission && phase === "open") mission.textContent = "Scan a game QR to join a faction and capture a relay. Open Places to see nearby objectives.";
+    if (mission && phase === "after") mission.textContent = "The season has ended. Open City Status to see the final board.";
+    if (note) {
+      if (phase === "before") note.textContent = "Standings open when play begins.";
+      else if (!points || (phase !== "open" && phase !== "after")) note.textContent = "Standings unavailable";
+      else note.textContent = phase === "open" ? "Live standings" : "Final standings";
+    }
+    for (const faction of hud.querySelectorAll("[data-faction]")) {
+      const score = faction.querySelector(".city-game-hud__faction-score");
+      const value = points?.[faction.dataset.faction];
+      if (score) score.textContent = (phase === "open" || phase === "after") && Number.isFinite(value) ? String(value) : "—";
+    }
+  }
   const section = boardRoot.querySelector("#city-game-map-signal-war");
   const list = boardRoot.querySelector("#city-game-map-signal-war-lines");
   if (!(section instanceof HTMLElement) || !(list instanceof HTMLUListElement)) return;

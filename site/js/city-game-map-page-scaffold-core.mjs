@@ -15,7 +15,7 @@ import {
   seasonLaunchContext,
 } from "./city-game-season-path-shared.mjs";
 
-export const MAP_PAGE_SCRIPT = "/js/city-game-map-page.mjs?v=5";
+export const MAP_PAGE_SCRIPT = "/js/city-game-map-page.mjs?v=6";
 export const STYLES_HREF = "/styles.css?v=157";
 
 /**

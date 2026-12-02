@@ -84,7 +84,7 @@ export const PLAYER_FLOW_PAGE_CHECKS = [
       "Wake the city board",
       'id="city-game-map-first-visit-mount"',
       'id="city-game-map-root"',
-      "city-game-map-page.mjs?v=5",
+      "city-game-map-page.mjs?v=6",
       `href="${PUBLIC_NETWORKS_CATALOG_PATH}"`,
       PUBLIC_NETWORKS_CATALOG_LABEL,
       'href="/discover/cedar-rapids-iowa/"',

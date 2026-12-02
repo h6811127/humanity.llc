@@ -7,7 +7,7 @@ import { resolveBoardContextView } from "./city-game-board-context-core.mjs";
 import { discoveryPinIndexRelForSeason } from "./discovery-pin-projection-core.mjs";
 import { renderMapBoard, showMapBoardError } from "./city-game-map-board-core.mjs";
 import { bootCityGameMapInteraction, setHighlightNode } from "./city-game-map-interaction.mjs";
-import { bootCityGameMapSnapshot } from "./city-game-map-snapshot.mjs";
+import { bootCityGameMapSnapshot } from "./city-game-map-snapshot.mjs?v=2";
 import { resolvePlayPageSeason } from "./city-game-season-resolve.mjs";
 import { bootCityGameSeasonBanners } from "./city-game-season-banner-core.mjs";
 import { bootMapFirstVisitBanner } from "./city-game-map-first-visit-banner-core.mjs";
@@ -136,7 +136,7 @@ function bootLeafletMap(boardRoot, season) {
   /** @type {Map<string, L.Marker>} */
   const markers = new Map();
 
-  for (const m of markerData) {
+  function addMarker(m) {
     const row = season.nodes && Array.isArray(season.nodes)
       ? season.nodes.find((n) => n?.node_id === m.node_id)
       : null;
@@ -176,6 +176,7 @@ function bootLeafletMap(boardRoot, season) {
     });
     markers.set(m.node_id, marker);
   }
+  for (const m of markerData) addMarker(m);
 
   // Store markers on boardRoot for snapshot-driven updates
   boardRoot._leafletMarkers = markers;
@@ -184,6 +185,20 @@ function bootLeafletMap(boardRoot, season) {
   boardRoot.addEventListener("city-game-map-leaflet-update", (event) => {
     const snap = event.detail;
     if (snap && typeof snap === "object") {
+      if (Array.isArray(snap.nodes)) {
+        // Use the server's fog-filtered inventory, not the public config's coordinates alone.
+        const visible = new Set(snap.nodes.map(node => node.node_id));
+        for (const candidate of allMarkerData) {
+          if (candidate.role !== "relay_gate") continue;
+          const marker = markers.get(candidate.node_id);
+          if (visible.has(candidate.node_id)) {
+            if (!marker) addMarker(candidate);
+          } else if (marker) {
+            marker.remove();
+            markers.delete(candidate.node_id);
+          }
+        }
+      }
       updateLeafletMarkersFromSnapshot(boardRoot, snap);
     }
   });
