@@ -26,3 +26,5 @@ jobs:
       - run: npm run worker:test
       - run: npm run verify:landing
       - run: npm run verify:public-network-player-flow:fast
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npx playwright test e2e/city-game-fullscreen-map.spec.ts --project=chromium --project=iphone-13-pro

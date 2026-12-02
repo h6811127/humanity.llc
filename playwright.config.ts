@@ -38,7 +38,7 @@ export default defineConfig({
       name: "iphone-13-pro",
       use: { ...devices["iPhone 13 Pro"] },
       testMatch:
-        /safari-shell-scroll|scan-hero-visual|scan-cross-tab-banner-webkit\.spec\.ts|keys-custody-emphasis-webkit\.spec\.ts|safari-keys-persistence\.spec\.ts|card-disabled-fresh-create-webkit\.spec\.ts/,
+        /city-game-fullscreen-map\.spec\.ts|safari-shell-scroll|scan-hero-visual|scan-cross-tab-banner-webkit\.spec\.ts|keys-custody-emphasis-webkit\.spec\.ts|safari-keys-persistence\.spec\.ts|card-disabled-fresh-create-webkit\.spec\.ts/,
     },
   ],
 });
