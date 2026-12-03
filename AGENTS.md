@@ -2,6 +2,13 @@
 
 Cloudflare Workers + Pages project. No Docker or external databases for local dev.
 
+**This file is the universal entry point for both Cursor and Kilo.** It is
+environment bootstrap + a **router** into the documentation corpus. It does not
+replace any spec. When this file and a canonical spec disagree, the spec wins;
+when a spec and the **code/tests/deployed behavior** disagree, prefer the
+spec's *intent* and treat the gap as a defect to reconcile (see
+[Authority & precedence](#authority--precedence)).
+
 ## Environment
 
 **Node.js 20.18.1** (`.nvmrc`). Wrangler 4.47.0 does not support Node 22+.
@@ -36,23 +43,170 @@ Worker health: `GET /.well-known/hc/v1/health` — if `database: schema_missing`
 
 Card creation needs Ed25519-signed JSON (fixtures in `worker/tests/fixtures/`). `CLOUDFLARE_API_TOKEN` only for remote deploy.
 
-## Documentation (read before coding)
+## How to use this file (agents)
 
-| Need | Doc |
-|------|-----|
-| **Engineering invariants** | [`docs/SYSTEM_INVARIANTS.md`](docs/SYSTEM_INVARIANTS.md) |
-| **Live object architecture** | [`docs/LIVE_OBJECT_ARCHITECTURE.md`](docs/LIVE_OBJECT_ARCHITECTURE.md) · catalog [`docs/QR_DESIGN_SPACE.md`](docs/QR_DESIGN_SPACE.md) |
-| **Safari keys custody** | [`docs/SAFARI_KEYS_CUSTODY.md`](docs/SAFARI_KEYS_CUSTODY.md) |
-| **Hybrid custody (easy + keys)** | [`docs/CUSTODY_EASY_MODE.md`](docs/CUSTODY_EASY_MODE.md) · [`docs/CUSTODY_PHASE0_RUNBOOK.md`](docs/CUSTODY_PHASE0_RUNBOOK.md) · [`docs/OWNERSHIP_AND_CONTROL_MODEL.md`](docs/OWNERSHIP_AND_CONTROL_MODEL.md) |
-| **Core loop quality + UX** | [`docs/CORE_PRODUCT_LOOP.md`](docs/CORE_PRODUCT_LOOP.md) · **WS-QUALITY** · `npm run verify:desk` |
-| **Front door + positioning** | [`docs/PRODUCT_POSITIONING_AND_LOOP_STRATEGY.md`](docs/PRODUCT_POSITIONING_AND_LOOP_STRATEGY.md) § Front door strategy |
-| **Steward UX target (step 20)** | [`docs/STEWARD_UX_PRESENTATION_TARGET.md`](docs/STEWARD_UX_PRESENTATION_TARGET.md) — one root + dual skins (Q1), room switcher, add-vs-list policy; read before changing `/create/` or `/created/` presentation |
-| **Notifications v2 (active)** | [`docs/NOTIFICATION_SYSTEM_V2.md`](docs/NOTIFICATION_SYSTEM_V2.md) · **WS-NOTIF** · inbox + delivery router |
-| **Active work + regression gates** | [`docs/PRODUCT_WORKSTREAM_COORDINATION.md`](docs/PRODUCT_WORKSTREAM_COORDINATION.md) · **WS-NOTIF** · **WS-QUALITY** · Phase 2 **WS-SCALE / WS-SW / WS-CUSTODY** paused until Q3 + N4 |
-| **Feature map / roadmap** | [`docs/STEWARD_DEVICE_ROADMAP.md`](docs/STEWARD_DEVICE_ROADMAP.md) |
-| **Doc policy + archive** | [`docs/DOC_MAINTENANCE.md`](docs/DOC_MAINTENANCE.md) |
+1. **Find your subsystem** in [Subsystem routing](#subsystem-routing) and read the
+   listed docs *before* editing code in that area.
+2. **Learn the doc rules** in [Authority & precedence](#authority--precedence) and
+   [Temporal status](#temporal-status-current-vs-historical-vs-future).
+3. **Follow the workflow** in [Workflow](#workflow-plan--test--document--accept)
+   for every change.
+4. **Respect the reading requirements** in
+   [Reading requirements by task](#reading-requirements-by-task).
 
-Do **not** create new investigation docs for routine bugs. Update `SYSTEM_INVARIANTS.md` + tests, or the canonical feature spec.
+## Subsystem routing
+
+Read the **Start** doc first; it links the rest. **Invariants** is the section of
+`docs/SYSTEM_INVARIANTS.md` that must stay true. "Code index" lists the primary
+implementation modules (also a valid entry point — 141 docs are referenced from
+source).
+
+| Subsystem / area | Start doc | Invariants | Code index |
+|------------------|-----------|------------|------------|
+| Scan resolver / live objects | [`docs/LIVE_OBJECT_ARCHITECTURE.md`](docs/LIVE_OBJECT_ARCHITECTURE.md) · catalog [`docs/QR_DESIGN_SPACE.md`](docs/QR_DESIGN_SPACE.md) | § Live objects | `worker/src/resolver/scan-state.ts`, `scan-html.ts`, `worker/src/live-object/**` |
+| Object graph / child objects | [`docs/ROOT_CARD_AND_CHILD_OBJECTS.md`](docs/ROOT_CARD_AND_CHILD_OBJECTS.md) | § Cards, keys · § Live objects | `worker/src/resolver/child-objects.ts`, `site/js/created-child-object*.mjs` |
+| City game / Signal War | [`docs/CITY_GAME_V1_IMPLEMENTATION.md`](docs/CITY_GAME_V1_IMPLEMENTATION.md) § Architecture (risks **R-***, gates **B***) | § Cedar Rapids city game | `worker/src/city-game/**`, `worker/src/resolver/game-contribute.ts`, `game-update.ts` |
+| Map / HUD / season snapshot | [`docs/CITY_GAME_MAP_DASHBOARD.md`](docs/CITY_GAME_MAP_DASHBOARD.md) · [`docs/SF-3_LIVING_NETWORK_LENS.md`](docs/SF-3_LIVING_NETWORK_LENS.md) | § Cedar Rapids city game (map dashboard row) | `site/js/city-game-map-*.mjs`, `map-node-snapshot.ts` |
+| Discovery / pins / landing `/` | [`docs/DISCOVERY_PROJECTION.md`](docs/DISCOVERY_PROJECTION.md) · [`docs/PRODUCT_POSITIONING_AND_LOOP_STRATEGY.md`](docs/PRODUCT_POSITIONING_AND_LOOP_STRATEGY.md) § Front door | § Landing homepage (`/`) | `site/js/landing-*.mjs`, `discovery-pin-projection-core.mjs`, `site/js/landing-copy-contract.mjs` |
+| Custody / keys / Safari / PWA storage | [`docs/SAFARI_KEYS_CUSTODY.md`](docs/SAFARI_KEYS_CUSTODY.md) · [`docs/CUSTODY_EASY_MODE.md`](docs/CUSTODY_EASY_MODE.md) · [`docs/CUSTODY_PHASE0_RUNBOOK.md`](docs/CUSTODY_PHASE0_RUNBOOK.md) · [`docs/OWNERSHIP_AND_CONTROL_MODEL.md`](docs/OWNERSHIP_AND_CONTROL_MODEL.md) | § Safari / PWA custody · § Cross-tab keys | `site/js/device-keys*.mjs`, `device-wallet*.mjs`, `device-custody-*.mjs`, `vouch-sign-lock.mjs` |
+| Wallet / hub / inbox / notifications | [`docs/DEVICE_INBOX.md`](docs/DEVICE_INBOX.md) · [`docs/NOTIFICATION_SYSTEM_V2.md`](docs/NOTIFICATION_SYSTEM_V2.md) · [`docs/HUB_CARD_SAFARI_RELIABILITY.md`](docs/HUB_CARD_SAFARI_RELIABILITY.md) | § Wallet and hub card rows · § OS background alerts | `site/js/device-hub*.mjs`, `device-inbox*.mjs`, `device-notification-delivery*.mjs` |
+| Device shell / status dot / boot flash | [`docs/SHELL_PAGE_LOAD_CONTENT_FLASH_INVESTIGATION.md`](docs/SHELL_PAGE_LOAD_CONTENT_FLASH_INVESTIGATION.md) · [`docs/DEVICE_OS_QA.md`](docs/DEVICE_OS_QA.md) | § Device shell — status dot and hub | `site/js/device-status*.mjs`, `site/js/device-hub-ui.mjs` |
+| Create / created / steward UX | [`docs/STEWARD_UX_PRESENTATION_TARGET.md`](docs/STEWARD_UX_PRESENTATION_TARGET.md) · [`docs/CORE_PRODUCT_LOOP.md`](docs/CORE_PRODUCT_LOOP.md) | § Create entry · § Product language | `site/create/**`, `site/created/**`, `site/js/create-*.mjs` |
+| Hosted tier / billing / entitlements | [`docs/HOSTED_TIER_ENTITLEMENTS_AND_METERING.md`](docs/HOSTED_TIER_ENTITLEMENTS_AND_METERING.md) · [`docs/HOSTED_TIER_IMPLEMENTATION_EPICS.md`](docs/HOSTED_TIER_IMPLEMENTATION_EPICS.md) | § Hosted steward (reference operator) | `worker/src/steward/**`, `worker/src/city-game/season-entitlements*.ts`, `site/js/device-steward-entitlements*.mjs` |
+| Request budgets / polling | [`docs/DEVICE_OS_REQUEST_BUDGET.md`](docs/DEVICE_OS_REQUEST_BUDGET.md) | § Network and polling | `site/js/device-live-control-poll-budget-core.mjs`, `worker/src/steward/quota.ts` |
+| Merch / fulfillment / print QR | [`docs/MERCH_QR_LIFECYCLE_POLICY.md`](docs/MERCH_QR_LIFECYCLE_POLICY.md) · [`docs/MERCH_HEADLESS_COMMERCE.md`](docs/MERCH_HEADLESS_COMMERCE.md) · [`docs/features/Printify Fulfillment Middleware v1.0.md`](docs/features/Printify%20Fulfillment%20Middleware%20v1.0.md) | § Print artwork frame (merch fulfillment) | `worker/src/**/merch-qr-policy.ts`, `issue-print-artifact-qr.ts`, `fulfillment-mint.ts` |
+| PWA install / offline | [`docs/PWA_INSTALL.md`](docs/PWA_INSTALL.md) · [`docs/PWA_INSTALL_IMPLEMENTATION.md`](docs/PWA_INSTALL_IMPLEMENTATION.md) | § Safari / PWA custody | `site/js/pwa-*.mjs`, `site/manifest.webmanifest` |
+| Scanner experience (scan card UX) | [`docs/SCANNER_EXPERIENCE.md`](docs/SCANNER_EXPERIENCE.md) | § Scan page — live check arrive | `worker/src/resolver/scan-html.ts`, `site/scan-pass.css` |
+| Visual identity / color / UI tokens | [`docs/VISUAL_IDENTITY_PRINCIPLES.md`](docs/VISUAL_IDENTITY_PRINCIPLES.md) · [`docs/UI_COLOR_SCHEME_STANDARD.md`](docs/UI_COLOR_SCHEME_STANDARD.md) | § UI tokens | `site/styles.css`, `site/scan-pass.css` |
+| Product thesis / roadmap / active work | [`docs/PRODUCT_POSITIONING_AND_LOOP_STRATEGY.md`](docs/PRODUCT_POSITIONING_AND_LOOP_STRATEGY.md) · [`docs/STEWARD_DEVICE_ROADMAP.md`](docs/STEWARD_DEVICE_ROADMAP.md) · [`docs/PRODUCT_WORKSTREAM_COORDINATION.md`](docs/PRODUCT_WORKSTREAM_COORDINATION.md) | § Product language | — |
+| Doc policy / archive | [`docs/DOC_MAINTENANCE.md`](docs/DOC_MAINTENANCE.md) · [`docs/archive/README.md`](docs/archive/README.md) | — | — |
+
+**Two indexes to know:** [`docs/PRODUCT_WORKSTREAM_COORDINATION.md`](docs/PRODUCT_WORKSTREAM_COORDINATION.md)
+(active work, file ownership, regression gates, changelog) and
+[`docs/STEWARD_DEVICE_ROADMAP.md`](docs/STEWARD_DEVICE_ROADMAP.md) (living feature
+index). Neither defines new product policy.
+
+## Authority & precedence
+
+When sources disagree, resolve in this order (higher wins):
+
+1. **Approved product requirements** — the canonical spec for the area (the
+   "Start doc" in [Subsystem routing](#subsystem-routing)) and
+   [`docs/PRODUCT_POSITIONING_AND_LOOP_STRATEGY.md`](docs/PRODUCT_POSITIONING_AND_LOOP_STRATEGY.md)
+   for product thesis. These define *intended* behavior.
+2. **Engineering constraints** — [`docs/SYSTEM_INVARIANTS.md`](docs/SYSTEM_INVARIANTS.md)
+   and area runbooks. These must stay true in code.
+3. **Historical decisions** — [`docs/archive/`](docs/archive/) and closed
+   `*_INVESTIGATION.md`. Context and rationale, **not** active policy.
+4. **Future specifications** — docs marked `Draft` / `RFC` / target-state (e.g.
+   `HUMANITY_OBJECT_MODEL_V1.md`, `HOSTED_TIER_PUSH_ARCHITECTURE_RFC.md`,
+   `commons/*`). Do not implement as if shipped.
+5. **Actual implementation** — code, tests, and deployed behavior describe *what
+   is*, and are the ground truth for verification. They do **not** automatically
+   override intended product behavior: if code contradicts an approved
+   requirement, that is a defect to reconcile — surface it, do not silently
+   "fix" the doc to match the code.
+
+**Rule of thumb:** requirements say what *should* be; code says what *is*. A
+mismatch is a finding, not a tie to break in code's favor by default.
+
+## Temporal status: current vs historical vs future
+
+Do not infer status from length or age. Read the doc's own header:
+
+- **Current / approved** — `Status: Canonical`, `Living index`, or no draft
+  marker, and it matches shipped code/tests. Authoritative for its area.
+- **Historical** — lives in [`docs/archive/`](docs/archive/), or titled
+  `*_INVESTIGATION.md` / `*REVERTED*`. Useful for rationale; never policy.
+- **Future / target** — `Status: Draft`, `RFC`, `planning only`, or "target
+  state" in the header. Design intent; not a build instruction until promoted.
+- **Partially current** — a current doc may still contain stale numbers or
+  flags. Treat the *invariant* as current and the stale figure as a
+  [contradiction](#known-contradictions-for-review) to flag, not to obey.
+
+## Reading requirements by task
+
+| Task | Must read before coding |
+|------|-------------------------|
+| Any change | This file's [Workflow](#workflow-plan--test--document--accept) + the area's Invariants section |
+| Shell / wallet / status dot / scan SSR | `SYSTEM_INVARIANTS.md` § Device shell, § Wallet, § Cross-tab keys, § Scan page |
+| City game mechanics / snapshot / map | `CITY_GAME_V1_IMPLEMENTATION.md` § Architecture + `SYSTEM_INVARIANTS.md` § Cedar Rapids + `CITY_GAME_MAP_DASHBOARD.md` |
+| Landing `/` copy or composition | `PRODUCT_POSITIONING_AND_LOOP_STRATEGY.md` § Front door + `SYSTEM_INVARIANTS.md` § Landing + `site/js/landing-copy-contract.mjs` |
+| Custody / keys / create / recovery | `SAFARI_KEYS_CUSTODY.md` + `CUSTODY_EASY_MODE.md` + `OWNERSHIP_AND_CONTROL_MODEL.md` |
+| Hosted tier / billing / entitlements | `HOSTED_TIER_ENTITLEMENTS_AND_METERING.md` + `SYSTEM_INVARIANTS.md` § Hosted steward |
+| Product copy / positioning | `PRODUCT_POSITIONING_AND_LOOP_STRATEGY.md` + `SYSTEM_INVARIANTS.md` § Product language |
+| Any new invariant or spec change | `DOC_MAINTENANCE.md` first |
+
+## Workflow: plan → test → document → accept
+
+Apply to every change, in both Cursor and Kilo (tool-agnostic):
+
+1. **Plan** — identify the subsystem, read the required docs, and check
+   [`docs/PRODUCT_WORKSTREAM_COORDINATION.md`](docs/PRODUCT_WORKSTREAM_COORDINATION.md)
+   for active branches so you do not duplicate open PR scope. For non-trivial
+   work, write the plan as a short checklist (TodoWrite in Kilo, a task list in
+   Cursor) before editing.
+2. **Implement** — follow the area's invariants. Keep changes scoped to the
+   subsystem's file ownership (see coordination doc). Do not modify unrelated
+   subsystems.
+3. **Test** — add/extend a regression test that reproduces the requirement.
+   Run the fast belt every change (`npm run verify:desk:fast`); run the surface
+   belt before merge (see checklist below). A change is not done until the
+   relevant belt is green.
+4. **Document** — if the change adds a lasting rule, add a row to
+   `SYSTEM_INVARIANTS.md` + a test (per `DOC_MAINTENANCE.md`). Do **not** create
+   a new investigation doc for routine bugs. Update the canonical spec when
+   intended behavior changes. Never rewrite a spec to match a bug.
+5. **Accept** — verify: belts green, invariants updated, and (for user-facing
+   changes) the acceptance criteria in the area spec are demonstrably met.
+   Record any [contradiction](#known-contradictions-for-review) you had to work
+   around.
+
+**Merge gate:** `npm run verify:desk:fast` (always) + the surface belt(s) for
+your area + `npm run verify:desk` before merge when touching shell/`/created/`.
+
+## Enforcing invariants effectively
+
+Invariants are only real if they are mechanically checked. Prefer, in order:
+
+1. **A test that fails** when the invariant breaks (best — e.g.
+   `device-status-shell-modules.test.ts` guards the status module graph).
+2. **A verify belt** that exercises the surface (`npm run verify:city-game`,
+   `verify:desk`, `verify:landing`, `verify:live`).
+3. **A contract module** the code imports (e.g.
+   `site/js/landing-copy-contract.mjs` forbids retired landing snippets).
+4. **A doc row** in `SYSTEM_INVARIANTS.md` — the floor, not the ceiling.
+
+If you touch a surface and its invariant has no test, add one. When a deploy
+changes behavior, update the invariant row in the same release.
+
+## Documentation maintenance (summary)
+
+Full policy: [`docs/DOC_MAINTENANCE.md`](docs/DOC_MAINTENANCE.md).
+
+- Three layers, do not conflate: **invariants** (`SYSTEM_INVARIANTS.md`),
+  **feature custody specs**, **indexes** (roadmap, coordination).
+- Bug fix with a lasting rule → invariant row + test. Bug fix with no new rule →
+  PR/issue only, **no new doc**.
+- Closed investigation → `docs/archive/`. Do not treat archived docs as policy.
+- Preserve existing engineering knowledge; do not delete or relocate specs to
+  "tidy up". Navigation lives in this file, not by mutating the corpus.
+
+## Known contradictions for review
+
+Genuine doc-vs-doc / doc-vs-config conflicts identified during audit. **For
+individual review and reconciliation by the owning workstream** — do not
+silently edit code to match one side. (Game-design aspects of the city-game
+items are owned by a separate agent.)
+
+| # | Contradiction | Evidence | Owner |
+|---|---------------|----------|-------|
+| 1 | `CITY_GAME_ENABLED` stated as `0` and as `1` within the same doc; config/production are `1` | `SYSTEM_INVARIANTS.md:277` vs `:285`; `worker/wrangler.toml:38` | WS-CR |
+| 2 | City-game node count 15/25/50 vs 40 | `CITY_GAME_V1_IMPLEMENTATION.md` (S1=15…) vs `CITY_GAME_NODE_INSTALL_MAP.md` (40) vs `site/data/city-game-cr-season-01.json` (`node_01..node_40`) | WS-SCALE / game-design agent |
+| 3 | Retired `#launch-doors` "Three ways in" still described as current | `site/README.md:55` vs `site/js/landing-copy-contract.mjs` (forbidden) | WS-QUALITY |
+| 4 | `CITY_GAME_OPERATOR_DIGITAL_PLAY` repo `1` vs production `0` | `worker/wrangler.toml:42` vs deployed var | WS-CR |
+| 5 | Hosted steward described as gated off until G0, but flag is on | `HOSTED_TIER_IMPLEMENTATION_EPICS.md` rollout vs `worker/wrangler.toml:27` | WS-REV |
+| 6 | No invariant governs `scan-game-contribute` feedback/cooldown copy (gap, not conflict) | `SYSTEM_INVARIANTS.md:300` lists the file; no copy contract | WS-SW |
 
 ## Agent checklist
 
