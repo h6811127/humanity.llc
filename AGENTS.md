@@ -5,8 +5,9 @@ Cloudflare Workers + Pages project. No Docker or external databases for local de
 **This file is the universal entry point for both Cursor and Kilo.** It is
 environment bootstrap + a **router** into the documentation corpus. It does not
 replace any spec. When this file and a canonical spec disagree, the spec wins;
-when a spec and the **code/tests/deployed behavior** disagree, prefer the
-spec's *intent* and treat the gap as a defect to reconcile (see
+security, privacy, and architectural invariants are **binding** and outrank
+product requirements; when a spec and the **code/tests/deployed behavior**
+disagree, follow the mandatory resolution procedure (see
 [Authority & precedence](#authority--precedence)).
 
 ## Environment
@@ -69,6 +70,7 @@ source).
 | Map / HUD / season snapshot | [`docs/CITY_GAME_MAP_DASHBOARD.md`](docs/CITY_GAME_MAP_DASHBOARD.md) · [`docs/SF-3_LIVING_NETWORK_LENS.md`](docs/SF-3_LIVING_NETWORK_LENS.md) | § Cedar Rapids city game (map dashboard row) | `site/js/city-game-map-*.mjs`, `map-node-snapshot.ts` |
 | Discovery / pins / landing `/` | [`docs/DISCOVERY_PROJECTION.md`](docs/DISCOVERY_PROJECTION.md) · [`docs/PRODUCT_POSITIONING_AND_LOOP_STRATEGY.md`](docs/PRODUCT_POSITIONING_AND_LOOP_STRATEGY.md) § Front door | § Landing homepage (`/`) | `site/js/landing-*.mjs`, `discovery-pin-projection-core.mjs`, `site/js/landing-copy-contract.mjs` |
 | Custody / keys / Safari / PWA storage | [`docs/SAFARI_KEYS_CUSTODY.md`](docs/SAFARI_KEYS_CUSTODY.md) · [`docs/CUSTODY_EASY_MODE.md`](docs/CUSTODY_EASY_MODE.md) · [`docs/CUSTODY_PHASE0_RUNBOOK.md`](docs/CUSTODY_PHASE0_RUNBOOK.md) · [`docs/OWNERSHIP_AND_CONTROL_MODEL.md`](docs/OWNERSHIP_AND_CONTROL_MODEL.md) | § Safari / PWA custody · § Cross-tab keys | `site/js/device-keys*.mjs`, `device-wallet*.mjs`, `device-custody-*.mjs`, `vouch-sign-lock.mjs` |
+| Security / privacy / data policy (binding) | [`docs/REFERENCE_OPERATOR_DATA_POLICY.md`](docs/REFERENCE_OPERATOR_DATA_POLICY.md) · [`docs/SAFARI_KEYS_CUSTODY.md`](docs/SAFARI_KEYS_CUSTODY.md) | § Cards, keys, verification · § Network and polling | `worker/src/resolver/scan.ts` (no scanner identity), `worker/src/steward/**` |
 | Wallet / hub / inbox / notifications | [`docs/DEVICE_INBOX.md`](docs/DEVICE_INBOX.md) · [`docs/NOTIFICATION_SYSTEM_V2.md`](docs/NOTIFICATION_SYSTEM_V2.md) · [`docs/HUB_CARD_SAFARI_RELIABILITY.md`](docs/HUB_CARD_SAFARI_RELIABILITY.md) | § Wallet and hub card rows · § OS background alerts | `site/js/device-hub*.mjs`, `device-inbox*.mjs`, `device-notification-delivery*.mjs` |
 | Device shell / status dot / boot flash | [`docs/SHELL_PAGE_LOAD_CONTENT_FLASH_INVESTIGATION.md`](docs/SHELL_PAGE_LOAD_CONTENT_FLASH_INVESTIGATION.md) · [`docs/DEVICE_OS_QA.md`](docs/DEVICE_OS_QA.md) | § Device shell — status dot and hub | `site/js/device-status*.mjs`, `site/js/device-hub-ui.mjs` |
 | Create / created / steward UX | [`docs/STEWARD_UX_PRESENTATION_TARGET.md`](docs/STEWARD_UX_PRESENTATION_TARGET.md) · [`docs/CORE_PRODUCT_LOOP.md`](docs/CORE_PRODUCT_LOOP.md) | § Create entry · § Product language | `site/create/**`, `site/created/**`, `site/js/create-*.mjs` |
@@ -88,14 +90,22 @@ index). Neither defines new product policy.
 
 ## Authority & precedence
 
-When sources disagree, resolve in this order (higher wins):
+Sources are not equal, and some constraints are **non-negotiable**. Resolve
+conflicts in this order (higher wins):
 
-1. **Approved product requirements** — the canonical spec for the area (the
+1. **Binding constraints — security, privacy, and architectural invariants.**
+   [`docs/SYSTEM_INVARIANTS.md`](docs/SYSTEM_INVARIANTS.md) plus the security /
+   privacy / custody specs (e.g. `SAFARI_KEYS_CUSTODY.md`,
+   `REFERENCE_OPERATOR_DATA_POLICY.md`, `MERCH_QR_LIFECYCLE_POLICY.md`) and the
+   architecture canon ([`docs/LIVE_OBJECT_ARCHITECTURE.md`](docs/LIVE_OBJECT_ARCHITECTURE.md),
+   `DISCOVERY_PROJECTION.md`). These **must** hold. No product requirement,
+   roadmap item, or deadline may override them. If a product goal appears to
+   require weakening a security/privacy/architectural invariant, **stop** — the
+   product goal must be redesigned, not the invariant relaxed.
+2. **Approved product requirements** — the canonical spec for the area (the
    "Start doc" in [Subsystem routing](#subsystem-routing)) and
    [`docs/PRODUCT_POSITIONING_AND_LOOP_STRATEGY.md`](docs/PRODUCT_POSITIONING_AND_LOOP_STRATEGY.md)
-   for product thesis. These define *intended* behavior.
-2. **Engineering constraints** — [`docs/SYSTEM_INVARIANTS.md`](docs/SYSTEM_INVARIANTS.md)
-   and area runbooks. These must stay true in code.
+   for product thesis. These define *intended* behavior, subject to tier 1.
 3. **Historical decisions** — [`docs/archive/`](docs/archive/) and closed
    `*_INVESTIGATION.md`. Context and rationale, **not** active policy.
 4. **Future specifications** — docs marked `Draft` / `RFC` / target-state (e.g.
@@ -103,12 +113,30 @@ When sources disagree, resolve in this order (higher wins):
    `commons/*`). Do not implement as if shipped.
 5. **Actual implementation** — code, tests, and deployed behavior describe *what
    is*, and are the ground truth for verification. They do **not** automatically
-   override intended product behavior: if code contradicts an approved
-   requirement, that is a defect to reconcile — surface it, do not silently
-   "fix" the doc to match the code.
+   override intended behavior at any tier above.
 
-**Rule of thumb:** requirements say what *should* be; code says what *is*. A
-mismatch is a finding, not a tie to break in code's favor by default.
+**Rule of thumb:** binding constraints (tier 1) say what is *unacceptable*;
+requirements (tier 2) say what is *wanted*; code (tier 5) says what *is*.
+
+### Resolving disagreements (mandatory)
+
+A disagreement between any two tiers is **never** resolved by silently picking
+one side — especially not by editing code to match a doc or a doc to match code.
+Follow this procedure:
+
+1. **Name the conflict** — state the two sources, the exact quotes/locations, and
+   which tiers they belong to.
+2. **Apply precedence** — the higher tier governs the decision. Tier 1 always
+   wins; if tier 1 is silent, the next-highest applicable tier wins.
+3. **Record it** — if the conflict is not already in
+   [Known contradictions](#known-contradictions-for-review), add a row (or a
+   linked issue) so it is reviewed by the owning workstream. Do not resolve a
+   tier-1 vs tier-2 conflict locally: escalate it.
+4. **Reconcile in the right place** — fix the *lower* artifact to match the
+   higher (e.g. correct stale code to meet an invariant; correct a stale doc
+   figure to match an approved spec), and note the change in the PR.
+5. **Never** weaken a tier-1 invariant to make a lower tier pass, and never
+   rewrite an approved spec to match a bug.
 
 ## Temporal status: current vs historical vs future
 
@@ -207,6 +235,15 @@ items are owned by a separate agent.)
 | 4 | `CITY_GAME_OPERATOR_DIGITAL_PLAY` repo `1` vs production `0` | `worker/wrangler.toml:42` vs deployed var | WS-CR |
 | 5 | Hosted steward described as gated off until G0, but flag is on | `HOSTED_TIER_IMPLEMENTATION_EPICS.md` rollout vs `worker/wrangler.toml:27` | WS-REV |
 | 6 | No invariant governs `scan-game-contribute` feedback/cooldown copy (gap, not conflict) | `SYSTEM_INVARIANTS.md:300` lists the file; no copy contract | WS-SW |
+
+## Known test-infra flakes
+
+Non-deterministic test failures that are **not** product defects. If you hit one,
+re-run before investigating; if it reproduces, file it against the named area.
+
+| Flake | Symptom | Notes |
+|-------|---------|-------|
+| Intermittent full-suite D1 error | `verify:desk:fast` / `worker:test` occasionally reports 1 failed test with `D1_ERROR: no such table: main.qr_credentials_v23_legacy: SQLITE_ERROR` | The string is a **simulated** error from `worker/tests/live-control.test.ts:373` (intentional 503-path coverage), not a real missing table. Observed once in ~6 full runs; not reproducible in isolation (5 consecutive clean runs of 4067 tests). Treat as a rare worker-thread startup/timing flake under full-suite load. Re-run to confirm; do not change app code. |
 
 ## Agent checklist
 
