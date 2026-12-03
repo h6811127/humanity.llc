@@ -7,7 +7,7 @@ import { resolveBoardContextView } from "./city-game-board-context-core.mjs";
 import { discoveryPinIndexRelForSeason } from "./discovery-pin-projection-core.mjs";
 import { renderMapBoard, showMapBoardError } from "./city-game-map-board-core.mjs";
 import { bootCityGameMapInteraction, setHighlightNode } from "./city-game-map-interaction.mjs";
-import { bootCityGameMapSnapshot } from "./city-game-map-snapshot.mjs?v=2";
+import { bootCityGameMapSnapshot } from "./city-game-map-snapshot.mjs?v=3";
 import { resolvePlayPageSeason } from "./city-game-season-resolve.mjs";
 import { bootCityGameSeasonBanners } from "./city-game-season-banner-core.mjs";
 import { bootMapFirstVisitBanner } from "./city-game-map-first-visit-banner-core.mjs";

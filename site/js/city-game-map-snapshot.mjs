@@ -59,6 +59,18 @@ export function bootCityGameMapSnapshot(boardRoot, seasonId) {
   tick();
   window.setInterval(tick, CITY_GAME_SNAPSHOT_POLL_MS);
 
+  // A pedestrian who switches apps and returns must see live territory changes
+  // without a manual refresh, not wait out the 90s poll. Refresh on tab focus,
+  // throttled so rapid visibility flips do not hammer the resolver.
+  let lastTickAt = Date.now();
+  const onVisible = () => {
+    if (document.visibilityState !== "visible") return;
+    if (Date.now() - lastTickAt < 5_000) return;
+    lastTickAt = Date.now();
+    tick();
+  };
+  document.addEventListener("visibilitychange", onVisible);
+
   window.setInterval(() => {
     const syncEl = boardRoot.querySelector("#city-game-map-sync");
     const generatedAt = syncEl?.dataset.generatedAt;

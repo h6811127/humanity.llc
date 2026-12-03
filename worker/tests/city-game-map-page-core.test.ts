@@ -10,6 +10,10 @@ const mapPageCoreSrc = readFileSync(
   "utf8"
 );
 const mapPageHtml = readFileSync(join(root, "site/play/cedar-rapids/map/index.html"), "utf8");
+const mapSnapshotSrc = readFileSync(
+  join(root, "site/js/city-game-map-snapshot.mjs"),
+  "utf8"
+);
 
 describe("city game map page boot", () => {
   it("wires M4 list↔pin interaction after board render", () => {
@@ -43,5 +47,12 @@ describe("city game map page boot", () => {
     expect(mapPageCoreSrc.indexOf("bootMapFirstVisitBanner(root, season)")).toBeLessThan(
       mapPageCoreSrc.indexOf("resolveBoardContextView(season, { pinIndex })")
     );
+  });
+
+  it("refreshes the snapshot when the tab regains focus (no manual refresh)", () => {
+    expect(mapSnapshotSrc).toContain('document.addEventListener("visibilitychange", onVisible)');
+    expect(mapSnapshotSrc).toContain('document.visibilityState !== "visible"');
+    // Throttled so rapid visibility flips do not hammer the resolver.
+    expect(mapSnapshotSrc).toContain("lastTickAt");
   });
 });
